@@ -52,19 +52,16 @@ public class SaltingTubScreen extends AbstractContainerScreen<SaltingTubMenu> {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        if (menu.tub().isSealed()) {
-            // the lid goes over the food while sealed (hovering still shows what is inside)
-            graphics.pose().pushPose();
-            graphics.pose().translate(0, 0, 250);
-            graphics.blit(TEXTURE, leftPos + FOOD_LID_X, topPos + FOOD_LID_Y, 0, 166, 58, 40);
-            graphics.pose().popPose();
-        }
         renderTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        if (menu.tub().isSealed()) {
+            // the lid covers the food while sealed; the tub's slots are inactive then, so no items draw over it
+            graphics.blit(TEXTURE, leftPos + FOOD_LID_X, topPos + FOOD_LID_Y, 0, 166, 58, 40);
+        }
     }
 
     private static final int FOOD_LID_X = SaltingTubMenu.FOOD_X - 2, FOOD_LID_Y = SaltingTubMenu.FOOD_Y - 2;

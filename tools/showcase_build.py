@@ -51,16 +51,23 @@ def tub(x, z, wood, slots, sealed=False, salt_state=False):
     c(f"setblock {P(x, 0, z)} firmasalting:wood/salting_tub/{wood}{state}{nbt}")
 
 
-# Site: x 0..14, z 0..10. Ground is y -1, players stand on y 0.
+# Site: a limestone podium x -1..15, z -1..8 under a lean-to, steps down on the south side.
+# Players stand on y 0; the podium reaches down to y -6 so it meets the ground on a slope.
 c("# Firma Salting showcase. Rebuild with /function firmasalting_showcase:build")
-c(f"kill @e[type=minecraft:item,x={X0},y={Y0 - 2},z={Z0},dx=15,dy=10,dz=11]")
-fill(-1, 0, -1, 15, 8, 11, "minecraft:air")
-fill(-1, -3, -1, 15, -2, 11, "tfc:rock/raw/limestone")
-fill(-1, -1, -1, 15, -1, 11, "tfc:rock/smooth/limestone")
-fill(0, -1, 0, 14, -1, 6, "tfc:rock/bricks/limestone")
+fill(-1, 0, -1, 15, 8, 8, "minecraft:air")
+fill(5, -2, 9, 9, 8, 11, "minecraft:air")
+# clearing old tubs and the lectern spills their contents: remove the dropped items
+c(f"kill @e[type=minecraft:item,x={X0 - 2},y={Y0 - 2},z={Z0 - 2},dx=19,dy=12,dz=15]")
+fill(-1, -6, -1, 15, -2, 8, "tfc:rock/bricks/limestone")
+fill(-1, -1, -1, 15, -1, 8, "tfc:rock/smooth/limestone")
+fill(0, -1, 0, 14, -1, 7, "tfc:rock/bricks/limestone")
+# steps down from the middle of the south edge
+for z, y in [(9, -1), (10, -2), (11, -3)]:
+    fill(5, -6, z, 9, y - 1, z, "tfc:rock/bricks/limestone")
+    fill(5, y, z, 9, y, z, "tfc:rock/bricks/limestone_stairs[facing=north]")
 
 # Lean-to: oak log posts, lumber roof sloping south
-for x in (0, 7, 14):
+for x in (0, 14):
     for z in (0, 6):
         fill(x, 0, z, x, 3 if z == 0 else 2, z, "tfc:wood/log/oak[axis=y]")
 fill(0, 4, 0, 14, 4, 1, "tfc:wood/planks/oak_slab[type=bottom]")
@@ -91,15 +98,15 @@ c(f"setblock {P(12, 0, 4)} tfc:wood/chest/oak[facing=west]{{Items:{items_nbt(che
 book = 'patchouli:guide_book",count:1,components:{"patchouli:book":"tfc:field_guide"}'
 c(f'setblock {P(1, 0, 5)} minecraft:lectern[facing=south,has_book=true]{{Book:{{id:"{book}}}}}')
 
-# Signs in front of the tubs, facing the visitor
-sign(2, 4, ["Salting Tub", "Fish and salt,", "ready to seal"])
-sign(4, 4, ["Sealed and", "cured.", "Open it to take", "the food out"])
-sign(6, 4, ["Salt only.", "Add raw fish", "or meat, seal,", "wait two days"])
-sign(8, 4, ["An empty tub"])
-sign(10, 4, ["Lake fish,", "ready to seal"])
+# Signs behind the tubs, facing the visitor
+sign(2, 1, ["Salting Tub", "Fish and salt,", "ready to seal"])
+sign(4, 1, ["Sealed and", "cured.", "Open it to take", "the food out"])
+sign(6, 1, ["Salt only.", "Add raw fish", "or meat, seal,", "wait two days"])
+sign(8, 1, ["An empty tub"])
+sign(10, 1, ["Lake fish,", "ready to seal"])
 
-c(f"setworldspawn {P(7, 0, 8)}")
-c(f"tp @a {P(7, 0, 9)} 180 10")
+c(f"setworldspawn {P(7, 0, 6)}")
+c(f"tp @a {P(7, 0, 6)} 180 15")
 
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text("\n".join(L) + "\n", encoding="utf-8")

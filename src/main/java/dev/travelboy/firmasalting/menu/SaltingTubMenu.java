@@ -85,7 +85,7 @@ public class SaltingTubMenu extends AbstractContainerMenu {
         return !tub.isRemoved() && player.distanceToSqr(tub.getBlockPos().getCenter()) <= 64;
     }
 
-    /** A tub slot that is locked while the tub is sealed. */
+    /** A tub slot that is locked while the tub is sealed, and hidden then for the food slots (the lid covers them). */
     private class TubSlot extends SlotItemHandler {
         TubSlot(int index, int x, int y) {
             super(tub.inventory(), index, x, y);
@@ -99,6 +99,11 @@ public class SaltingTubMenu extends AbstractContainerMenu {
         @Override
         public boolean mayPickup(Player player) {
             return !tub.isSealed() && super.mayPickup(player);
+        }
+
+        @Override
+        public boolean isActive() {
+            return getSlotIndex() == SaltingTubBlockEntity.SALT_SLOT || !tub.isSealed();
         }
     }
 }
