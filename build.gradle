@@ -76,4 +76,13 @@ tasks.named('processResources', ProcessResources).configure {
     filesMatching('META-INF/neoforge.mods.toml') { expand props }
 }
 
+// gradlew runGameTestServer -PwithKubeJS: put the KubeJS test script where the GameTest server finds it
+if (project.hasProperty('withKubeJS')) {
+    tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+        doFirst {
+            copy { from 'src/gametest/kubejs'; into 'run-gametest/kubejs' }
+        }
+    }
+}
+
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

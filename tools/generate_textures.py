@@ -63,10 +63,10 @@ def slot(x, y):
 panel(0, 0, 176, 166)
 # the tub well behind the food slots: a darker wooden surround
 WOOD_D, WOOD_M, WOOD_L = (0x6b, 0x4e, 0x2e, 255), (0x8c, 0x6a, 0x41, 255), (0xa6, 0x82, 0x55, 255)
-d.rectangle([21, 13, 21 + 63, 13 + 45], fill=WOOD_M)
-for yy in range(13, 59, 4):
+d.rectangle([21, 15, 84, 58], fill=WOOD_M)
+for yy in range(15, 59, 4):
     d.line([21, yy, 84, yy], fill=WOOD_D)
-d.rectangle([21, 13, 84, 58], outline=WOOD_D)
+d.rectangle([21, 15, 84, 58], outline=WOOD_D)
 for r in range(2):
     for c in range(3):
         slot(26 + c * 18, 18 + r * 18)

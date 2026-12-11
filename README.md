@@ -19,7 +19,7 @@ Opening the tub before the cure is done cancels it: no salt is used, and the foo
 - Id `firmasalting:salt_cured`, registered in TFC's food trait registry, so TFC handles it like its own traits: it shows in the food tooltip, it is part of TFC's decay maths, and only food with the same traits stacks.
 - Decay modifier 0.25 by default (TFC's Salted is 0.5, Preserved 0.5). Configurable.
 - Curing removes TFC's Salted trait (configurable), so the two never stack. Salt-Cured food cannot be salted in a crafting grid (see "TFC recipe override" below).
-- The trait stays through cooking (TFC's cooking recipes copy the food's traits), and stacks with other ways of keeping food such as sealed vessels and cellars.
+- The trait stays through cooking (TFC's cooking recipes copy the food's traits), and stacks with other ways of keeping food such as sealed vessels.
 
 ## Blocks and items
 
@@ -132,7 +132,6 @@ Without KubeJS the same hooks are there as the Java events above, which KubeJS c
 - **TerraFirmaCraft 4.2.16 or newer** (required).
 - **Patchouli** (needed by TFC for the field guide).
 - **ArborFirmaCraft** and **Beneath**: their woods get tubs when installed.
-- **Firmalife**: Salt-Cured food can be smoked, dried or stored in Firmalife cellars like any other food.
 
 ## Requirements
 

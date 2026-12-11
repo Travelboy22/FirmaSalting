@@ -77,6 +77,10 @@ public class SaltingGameTests {
         return FoodCapability.has(s) && FoodCapability.hasTrait(s, t);
     }
 
+    private static boolean kubeJS() {
+        return net.neoforged.fml.ModList.get().isLoaded("kubejs");
+    }
+
     private static Player player(GameTestHelper h) {
         return h.makeMockPlayer(GameType.SURVIVAL);
     }
@@ -91,7 +95,8 @@ public class SaltingGameTests {
             "tfc:food/shellfish", "tfc:food/calamari", "tfc:food/pork", "tfc:food/beef", "tfc:food/venison", "tfc:food/mutton", "tfc:food/chicken")) {
             check(h, t.isCurable(food(id, 1)), id + " should be curable");
         }
-        check(h, !t.isCurable(food("tfc:food/cooked_cod", 1)), "cooked cod should not be curable");
+        // (the KubeJS test script adds a recipe for cooked cod)
+        if (!kubeJS()) check(h, !t.isCurable(food("tfc:food/cooked_cod", 1)), "cooked cod should not be curable");
         check(h, !t.isCurable(salt(1)), "salt is not food");
         check(h, !t.isCurable(new ItemStack(Items.DIRT)), "dirt is not food");
         check(h, t.isSalt(salt(1)), "TFC salt is curing salt");
@@ -300,6 +305,76 @@ public class SaltingGameTests {
             check(h, tubItem, "tub did not drop itself");
             h.succeed();
         });
+    }
+
+    /** Cooking Salt-Cured fish (TFC's heating recipe) keeps the trait; brining still accepts it. */
+    @GameTest(template = T)
+    public static void cookingKeepsTrait(GameTestHelper h) {
+        ItemStack plain = food("tfc:food/cod", 1);
+        ItemStack cured = SaltCuringRecipe.find(h.getLevel(), plain).orElseThrow().value().cure(plain);
+        net.dries007.tfc.common.recipes.HeatingRecipe heating = net.dries007.tfc.common.recipes.HeatingRecipe.getRecipe(cured);
+        check(h, heating != null, "no heating recipe for cured cod");
+        ItemStack cooked = heating.assembleItem(cured);
+        check(h, cooked.is(item("tfc:food/cooked_cod")), "did not cook to cooked cod: " + cooked);
+        check(h, cured(cooked), "cooking lost Salt-Cured");
+        h.succeed();
+    }
+
+    /**
+     * KubeJS hooks, from src/gametest/kubejs/server_scripts/firmasalting_test.js. Only with
+     * {@code gradlew runGameTestServer -PwithKubeJS}; without KubeJS it passes straight away (the "works without
+     * KubeJS" case is every other test).
+     */
+    @GameTest(template = T)
+    public static void kubeJSHooks(GameTestHelper h) {
+        if (!kubeJS()) {
+            h.succeed();
+            return;
+        }
+        // recipe schema: cooked cod, 4 per salt, 10 hours
+        h.setBlock(TUB.below(), net.minecraft.world.level.block.Blocks.STONE);
+        SaltingTubBlockEntity t = tub(h);
+        t.inventory().setStackInSlot(0, food("tfc:food/cooked_cod", 8));
+        SaltingTubBlockEntity.Plan plan = t.plan();
+        check(h, plan.salt() == 2 && Math.abs(plan.hours() - 10) < 1e-6, "script recipe: salt " + plan.salt() + " hours " + plan.hours());
+        // sealed: refused on gold, 5 hours on iron
+        t.inventory().setStackInSlot(SaltingTubBlockEntity.SALT_SLOT, salt(2));
+        h.setBlock(TUB.below(), net.minecraft.world.level.block.Blocks.GOLD_BLOCK);
+        t.toggleSeal(player(h));
+        check(h, !t.isSealed(), "sealed event did not cancel");
+        h.setBlock(TUB.below(), net.minecraft.world.level.block.Blocks.IRON_BLOCK);
+        t.toggleSeal(player(h));
+        long ticksInHour = net.dries007.tfc.util.calendar.Calendars.SERVER.getTicksInHour();
+        check(h, t.isSealed() && t.endTick() - t.sealTick() == 5 * ticksInHour, "sealed event did not set 5 hours");
+        t.toggleSeal(player(h));
+        // cured: chicken cancelled, mutton replaced
+        t.inventory().setStackInSlot(0, food("tfc:food/chicken", 2));
+        t.inventory().setStackInSlot(1, food("tfc:food/mutton", 2));
+        t.inventory().setStackInSlot(SaltingTubBlockEntity.SALT_SLOT, salt(4));
+        t.seal(0);
+        h.runAfterDelay(25, () -> {
+            check(h, !cured(t.inventory().getStackInSlot(0)), "cured event did not cancel");
+            check(h, t.inventory().getStackInSlot(1).is(Items.BONE), "cured event did not replace the output");
+            h.succeed();
+        });
+    }
+
+    /** Add-on woods (gradlew runGameTestServer -PwithAddons): tubs, recipes and loot tables exist only when loaded. */
+    @GameTest(template = T)
+    public static void addonWoods(GameTestHelper h) {
+        var level = h.getLevel();
+        for (String[] w : new String[][] {{"afc", "baobab"}, {"afc", "teak"}, {"beneath", "crimson"}, {"beneath", "warped"}}) {
+            boolean loaded = net.neoforged.fml.ModList.get().isLoaded(w[0]);
+            check(h, FSBlocks.TUBS.containsKey(w[1]) == loaded, w[1] + " tub registered: " + !loaded);
+            boolean recipe = level.getRecipeManager().byKey(FirmaSalting.id("crafting/wood/salting_tub/" + w[1])).isPresent();
+            check(h, recipe == loaded, w[1] + " recipe present: " + recipe);
+            if (loaded) {
+                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, FirmaSalting.id("blocks/wood/salting_tub/" + w[1]));
+                check(h, level.getServer().reloadableRegistries().get().registry(net.minecraft.core.registries.Registries.LOOT_TABLE).orElseThrow().containsKey(key), w[1] + " loot table missing");
+                check(h, new ItemStack(FSBlocks.TUBS.get(w[1]).get()).is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, FirmaSalting.id("salting_tubs"))), w[1] + " not in the tubs tag");
+            }
+        }
+        h.succeed();
     }
 
     /** Every TFC wood has a tub. */
