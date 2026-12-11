@@ -1,0 +1,79 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = "${mod_version}+${minecraft_version}"
+group = 'dev.travelboy.firmasalting'
+base.archivesName = mod_id
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets {
+    // Dev-only GameTests (runGameTestServer); never part of the mod jar.
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+repositories {
+    // TerraFirmaCraft, Patchouli and KubeJS come from Modrinth's maven
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    // TerraFirmaCraft: required. Food traits, decay, the calendar, salt and the field guide all come from TFC.
+    implementation "maven.modrinth:terrafirmacraft:${tfc_version}"
+    // Patchouli: TFC needs it; our pages are added to TFC's field guide.
+    implementation "maven.modrinth:patchouli:${patchouli_version}"
+
+    // KubeJS: optional. Its plugin (compat/kubejs) is only loaded by KubeJS itself.
+    compileOnly "maven.modrinth:kubejs:${kubejs_version}"
+    compileOnly "maven.modrinth:rhino:${rhino_version}"
+    // Testing the KubeJS hooks: gradlew runClient -PwithKubeJS (or runGameTestServer -PwithKubeJS)
+    if (project.hasProperty('withKubeJS')) {
+        runtimeOnly "maven.modrinth:kubejs:${kubejs_version}"
+        runtimeOnly "maven.modrinth:rhino:${rhino_version}"
+    }
+    // Add-on woods: gradlew runClient -PwithAddons (dev only, never in the jar)
+    if (project.hasProperty('withAddons')) {
+        runtimeOnly "maven.modrinth:arborfirmacraft-afc:Q6lBVXm5"
+        runtimeOnly "maven.modrinth:beneath:oZpTimLy"
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo sourceSets.gametest
+
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui'; gameDirectory = project.file('run-server') }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            gameDirectory = project.file('run-gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'firmasalting'
+        }
+        configureEach { logLevel = org.slf4j.event.Level.INFO }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
+    }
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    def props = [mod_version: mod_version]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

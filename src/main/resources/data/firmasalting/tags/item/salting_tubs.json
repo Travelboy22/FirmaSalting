@@ -1,0 +1,88 @@
+{
+  "values": [
+    "firmasalting:wood/salting_tub/acacia",
+    "firmasalting:wood/salting_tub/ash",
+    "firmasalting:wood/salting_tub/aspen",
+    "firmasalting:wood/salting_tub/birch",
+    "firmasalting:wood/salting_tub/blackwood",
+    "firmasalting:wood/salting_tub/chestnut",
+    "firmasalting:wood/salting_tub/douglas_fir",
+    "firmasalting:wood/salting_tub/hickory",
+    "firmasalting:wood/salting_tub/kapok",
+    "firmasalting:wood/salting_tub/mangrove",
+    "firmasalting:wood/salting_tub/maple",
+    "firmasalting:wood/salting_tub/oak",
+    "firmasalting:wood/salting_tub/palm",
+    "firmasalting:wood/salting_tub/pine",
+    "firmasalting:wood/salting_tub/rosewood",
+    "firmasalting:wood/salting_tub/sequoia",
+    "firmasalting:wood/salting_tub/spruce",
+    "firmasalting:wood/salting_tub/sycamore",
+    "firmasalting:wood/salting_tub/white_cedar",
+    "firmasalting:wood/salting_tub/willow",
+    {
+      "id": "firmasalting:wood/salting_tub/araucaria",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/baobab",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/beech",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/cypress",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/eucalyptus",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/fig",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/ginkgo",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/hevea",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/ipe",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/ironwood",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/mahoe",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/mahogany",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/teak",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/tualang",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/crimson",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salting_tub/warped",
+      "required": false
+    }
+  ]
+}

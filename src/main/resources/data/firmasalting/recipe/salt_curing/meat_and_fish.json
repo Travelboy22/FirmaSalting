@@ -1,0 +1,15 @@
+{
+  "type": "firmasalting:salt_curing",
+  "ingredient": {
+    "type": "tfc:and",
+    "children": [
+      {"tag": "firmasalting:curable"},
+      {"type": "tfc:not_rotten"},
+      {"type": "tfc:lacks_trait", "trait": "firmasalting:salt_cured"}
+    ]
+  },
+  "salt": {"tag": "firmasalting:curing_salt"},
+  "items_per_salt": 2,
+  "duration": 48,
+  "trait": "firmasalting:salt_cured"
+}

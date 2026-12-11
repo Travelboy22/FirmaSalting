@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "afc"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L L",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "afc:wood/lumber/baobab"
+    }
+  },
+  "result": {
+    "id": "firmasalting:wood/salting_tub/baobab",
+    "count": 1
+  }
+}

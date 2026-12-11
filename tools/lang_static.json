@@ -1,0 +1,17 @@
+{
+  "itemGroup.firmasalting": "Firma Salting",
+  "firmasalting.tooltip.food_trait.salt_cured": "Salt-Cured",
+  "firmasalting.tub.salt": "Salt",
+  "firmasalting.tub.button.seal": "Seal",
+  "firmasalting.tub.button.open": "Open",
+  "firmasalting.tub.nothing": "Add raw meat or fish to cure",
+  "firmasalting.tub.need_salt": "Needs %s salt",
+  "firmasalting.tub.status.ready": "Ready: %s salt, cures in %s",
+  "firmasalting.tub.status.curing": "Curing: %s left",
+  "firmasalting.tub.status.cured": "Cured. Open the tub.",
+  "firmasalting.tub.sealed": "Sealed. The food cures in %s.",
+  "firmasalting.tub.opened": "Opened before the cure was done. No salt was used.",
+  "firmasalting.tub.opened_cured": "The food is salt-cured.",
+  "firmasalting.time.hours": "%s h",
+  "firmasalting.time.days": "%s days"
+}

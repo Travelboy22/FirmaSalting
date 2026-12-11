@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+issueTrackerURL=""
+
+[[mods]]
+modId="firmasalting"
+version="${mod_version}"
+displayName="Firma Salting"
+authors="Travelboy22"
+logoFile="firmasalting_logo.png"
+description='''Dry-salt curing for TerraFirmaCraft. Pack raw meat and fish in salt in a wooden salting tub, seal it, and after two days the food is Salt-Cured: it keeps far longer than fresh or simply salted food, the way salt fish and salt pork fed people before refrigeration.'''
+
+[[dependencies.firmasalting]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.firmasalting]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.firmasalting]]
+modId="tfc"
+type="required"
+versionRange="[4.2.16,)"
+ordering="AFTER"
+side="BOTH"

@@ -1,0 +1,24 @@
+{
+  "name": "Salt-Cured Food",
+  "category": "tfc:firmasalting",
+  "icon": "tfc:food/cod",
+  "sortnum": 1,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "title": "Salt-Cured",
+      "text": "Cured food carries the $(thing)Salt-Cured$() trait. It spoils at a $(bold)quarter$() of the normal rate, slower than food that was only $(thing)Salted$() in a crafting grid, which spoils at half.$(br2)Curing replaces Salted, so the two do not add up. Cured food cannot be salted again."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Fish and Meat",
+      "text": "Every raw meat and every raw fish can be cured: cod and salmon from the sea, lake and river fish, pork, beef, venison and the rest.$(br2)Cured food can still be cooked, smoked or brined. Like other traits, Salt-Cured food will only stack with food that has the same traits."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Keeping It Longer",
+      "text": "Salt-Cured stacks with other ways of keeping food. Store it in a cool $(thing)cellar$() or a sealed $(thing)vessel$() and it lasts longer still.$(br2)A tub of salt fish set aside in autumn can carry a household through the winter."
+    }
+  ]
+}

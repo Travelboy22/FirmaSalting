@@ -1,0 +1,6 @@
+{
+  "parent": "firmasalting:block/salting_tub_base",
+  "textures": {
+    "planks": "tfc:block/wood/planks/douglas_fir"
+  }
+}

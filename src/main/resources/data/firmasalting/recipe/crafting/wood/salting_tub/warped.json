@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "beneath"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L L",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "beneath:wood/lumber/warped"
+    }
+  },
+  "result": {
+    "id": "firmasalting:wood/salting_tub/warped",
+    "count": 1
+  }
+}

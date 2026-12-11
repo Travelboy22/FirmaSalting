@@ -1,0 +1,1 @@
+dev.travelboy.firmasalting.compat.kubejs.FSKubeJSPlugin

@@ -1,0 +1,162 @@
+# Firma Salting
+
+Dry-salt curing for TerraFirmaCraft on NeoForge 1.21.1.
+
+Pack raw meat and fish in salt in a wooden Salting Tub, seal it, and after two in-game days the food comes out **Salt-Cured**. Salt-Cured food spoils at a quarter of the normal rate, slower than food that was only Salted in a crafting grid. It is the salt fish and salt pork of the ancient world: food put by in autumn to last the winter.
+
+## How it works
+
+1. Craft a **Salting Tub** from five lumber of one wood (`L L` over `LLL`). Every TFC wood has its own tub, and so do the ArborFirmaCraft and Beneath woods when those mods are installed.
+2. Use the tub to open it. Put raw meat or fish in the six food slots and salt (`tfc:powder/salt`) in the salt slot. The tub shows how much salt it needs (one per two pieces of food, rounded up per stack) and how long the cure takes.
+3. Press **Seal**, or sneak-use the tub with an empty hand. The lid goes on. While sealed, the food has TFC's Preserved trait, as in a sealed barrel, and nothing can be put in or taken out.
+4. After 48 in-game hours on TFC's calendar the food gains the Salt-Cured trait and the salt is used up. Time while the chunk is unloaded, slept through or skipped with commands counts in full.
+5. Open the tub (Open button, or sneak-use again) and take the food out. The Preserved trait comes off.
+
+Opening the tub before the cure is done cancels it: no salt is used, and the food comes out as it went in. Rotten food never cures and uses no salt.
+
+## The Salt-Cured trait
+
+- Id `firmasalting:salt_cured`, registered in TFC's food trait registry, so TFC handles it like its own traits: it shows in the food tooltip, it is part of TFC's decay maths, and only food with the same traits stacks.
+- Decay modifier 0.25 by default (TFC's Salted is 0.5, Preserved 0.5). Configurable.
+- Curing removes TFC's Salted trait (configurable), so the two never stack. Salt-Cured food cannot be salted in a crafting grid (see "TFC recipe override" below).
+- The trait stays through cooking (TFC's cooking recipes copy the food's traits), and stacks with other ways of keeping food such as sealed vessels and cellars.
+
+## Blocks and items
+
+| Block | Id | Notes |
+|---|---|---|
+| Salting Tub (one per wood) | `firmasalting:wood/salting_tub/<wood>` | Very large, very heavy (TFC size). Breaks with an axe. Drops its contents when broken. |
+
+There are no other items: curing only adds a trait to TFC's own food.
+
+Hoppers and pipes can put food and salt into an open tub and take out cured food (configurable). A sealed tub refuses them. Comparators read 0 for an empty tub, 1 with food in it, 2 while curing and 3 when cured.
+
+## Field guide
+
+The mod adds a **Salting** category to TFC's field guide with pages on the tub and on Salt-Cured food.
+
+## For modpack makers
+
+### Server config (`<world>/serverconfig/firmasalting-server.toml`)
+
+| Option | Default | Range | What it does |
+|---|---|---|---|
+| `trait.saltCuredModifier` | 0.25 | 0.0 to 1.0 | Decay modifier of Salt-Cured. Lower lasts longer. Applies to all Salt-Cured food at once. |
+| `trait.replaceSalted` | true | | Curing removes TFC's Salted trait. |
+| `tub.preserveWhileSealed` | true | | Food in a sealed tub has TFC's Preserved trait. |
+| `tub.durationMultiplier` | 1.0 | 0.01 to 100.0 | Multiplies every curing recipe's duration. |
+| `tub.saltMultiplier` | 1.0 | 0.01 to 100.0 | Multiplies the salt every curing recipe needs (rounded up, at least 1 per stack). |
+| `tub.checkInterval` | 20 | 1 to 1200 | Ticks between a sealed tub's checks. Curing is timed on TFC's calendar, so this only changes how soon a finished cure shows. |
+| `tub.automation` | true | | Hoppers and pipes can use an open tub. |
+
+### Recipes: `firmasalting:salt_curing`
+
+What can be cured, with what salt, how much and how long, is data. The default recipe is `data/firmasalting/recipe/salt_curing/meat_and_fish.json`:
+
+```json
+{
+  "type": "firmasalting:salt_curing",
+  "ingredient": {
+    "type": "tfc:and",
+    "children": [
+      {"tag": "firmasalting:curable"},
+      {"type": "tfc:not_rotten"},
+      {"type": "tfc:lacks_trait", "trait": "firmasalting:salt_cured"}
+    ]
+  },
+  "salt": {"tag": "firmasalting:curing_salt"},
+  "items_per_salt": 2,
+  "duration": 48,
+  "trait": "firmasalting:salt_cured"
+}
+```
+
+- `ingredient`: any ingredient. TFC's ingredient types (`tfc:and`, `tfc:not_rotten`, `tfc:lacks_trait`, `tfc:has_trait`) work. Keep `tfc:lacks_trait` for the recipe's own trait, or cured food can go back in.
+- `salt` (optional, default the tag `firmasalting:curing_salt`): what the salt slot takes for this recipe.
+- `items_per_salt` (optional, default 2): one salt per this many food items.
+- `duration` (optional, default 48): in-game hours on TFC's calendar. The tub takes the longest duration among its stacks.
+- `trait` (optional, default `firmasalting:salt_cured`): any TFC food trait, so a recipe can give, say, `tfc:salted` instead.
+
+The first recipe whose ingredient matches a stack is used for it. Only stacks with a recipe fit in the food slots.
+
+### Tags
+
+| Tag | Default | Used for |
+|---|---|---|
+| `#firmasalting:curable` (item) | `#c:foods/raw_meat` (TFC puts every raw fish in it too) | The default curing recipe. |
+| `#firmasalting:curing_salt` (item) | `tfc:powder/salt` | The default salt. |
+| `#firmasalting:salting_tubs` (item and block) | every tub | TFC item size, axe mining. |
+
+### TFC data
+
+- `data/firmasalting/tfc/item_size/salting_tub.json`: tubs are very large and very heavy.
+- **TFC recipe override:** `data/tfc/recipe/crafting/salting.json` replaces TFC's crafting-grid salting recipe with the same recipe plus `"tfc:lacks_trait": "firmasalting:salt_cured"`, so Salt-Cured food cannot also be Salted. A pack that edits TFC's salting recipe should keep that condition.
+
+### Java events (NeoForge event bus, server side)
+
+- `dev.travelboy.firmasalting.api.SaltCureEvent`: one food stack is about to be cured. `getInput()`, `getOutput()`, `setOutput(stack)`, cancel to leave it uncured (it then uses no salt).
+- `dev.travelboy.firmasalting.api.TubSealEvent`: a player seals a tub that passed its checks. `getDurationTicks()` / `setDurationTicks(ticks)` (TFC calendar ticks), `setMessage(component)`, cancel to refuse.
+
+### KubeJS (optional)
+
+KubeJS is never required. With KubeJS 2101.7 installed:
+
+```js
+// server_scripts/salting.js
+ServerEvents.recipes(event => {
+  // ingredient, salt?, itemsPerSalt?, duration?, trait?
+  event.recipes.firmasalting.salt_curing('tfc:food/cooked_cod')
+  event.recipes.firmasalting.salt_curing('#c:foods/raw_fish', '#firmasalting:curing_salt', 3, 72)
+  event.remove({ type: 'firmasalting:salt_curing' })
+})
+
+FirmaSaltingEvents.cured(e => {
+  if (e.input.id == 'tfc:food/shellfish') e.cancel()        // leave this stack uncured
+})
+
+FirmaSaltingEvents.sealed(e => {
+  if (e.level.dimension == 'minecraft:the_nether') { e.setMessage('Too hot to cure meat here'); e.cancel() }
+  e.setHours(e.hours * 2)                                     // or e.setTicks(n)
+})
+
+// Binding
+FirmaSalting.isSaltCured(item)   // true if the food has Salt-Cured
+FirmaSalting.saltCure(item)      // a copy with Salt-Cured added (and Salted removed if replaceSalted is on)
+FirmaSalting.modifier()          // the current Salt-Cured decay modifier
+```
+
+Without KubeJS the same hooks are there as the Java events above, which KubeJS can also reach through `NativeEvents`.
+
+## Compatibility
+
+- **TerraFirmaCraft 4.2.16 or newer** (required).
+- **Patchouli** (needed by TFC for the field guide).
+- **ArborFirmaCraft** and **Beneath**: their woods get tubs when installed.
+- **Firmalife**: Salt-Cured food can be smoked, dried or stored in Firmalife cellars like any other food.
+
+## Requirements
+
+| | |
+|---|---|
+| Minecraft | 1.21.1 |
+| Loader | NeoForge 21.1 |
+| Required | TerraFirmaCraft 4.2.16+, Patchouli |
+| Optional | KubeJS 2101.7, ArborFirmaCraft, Beneath |
+
+## Building from source
+
+```
+gradlew build              # the mod jar in build/libs
+gradlew runClient          # dev client (-PwithKubeJS adds KubeJS, -PwithAddons adds ArborFirmaCraft and Beneath)
+gradlew runGameTestServer  # the GameTests (dev only, never in the jar)
+```
+
+The per-wood files (blockstates, models, recipes, loot tables, tags, lang) are written by `tools/generate_assets.py`; textures by `tools/generate_textures.py`; the logo by `tools/draw_logo.py`.
+
+## Branches
+
+- `1.21.1`: NeoForge 1.21.1. This is the only branch: TerraFirmaCraft 4.2, which this mod is built on, exists only for 1.21.1.
+
+## License and credit
+
+MIT. Made by Travelboy22.

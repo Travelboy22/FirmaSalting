@@ -1,0 +1,26 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "firmasalting:block/wood/salting_tub/blackwood_base"
+      }
+    },
+    {
+      "when": {
+        "sealed": "false",
+        "salt": "true"
+      },
+      "apply": {
+        "model": "firmasalting:block/salting_tub_salt"
+      }
+    },
+    {
+      "when": {
+        "sealed": "true"
+      },
+      "apply": {
+        "model": "firmasalting:block/wood/salting_tub/blackwood_lid"
+      }
+    }
+  ]
+}

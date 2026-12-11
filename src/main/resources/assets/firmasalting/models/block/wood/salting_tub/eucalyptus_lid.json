@@ -1,0 +1,6 @@
+{
+  "parent": "firmasalting:block/salting_tub_lid",
+  "textures": {
+    "planks": "afc:block/wood/planks/eucalyptus"
+  }
+}

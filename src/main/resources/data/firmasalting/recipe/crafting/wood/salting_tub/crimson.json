@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "beneath"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L L",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "beneath:wood/lumber/crimson"
+    }
+  },
+  "result": {
+    "id": "firmasalting:wood/salting_tub/crimson",
+    "count": 1
+  }
+}

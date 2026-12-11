@@ -1,0 +1,38 @@
+{
+  "name": "Salting Tub",
+  "category": "tfc:firmasalting",
+  "icon": "firmasalting:wood/salting_tub/oak",
+  "sortnum": 0,
+  "read_by_default": true,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "firmasalting:wood/salting_tub/oak",
+      "title": "Salting Tub",
+      "text": "A low wooden tub for $(thing)dry-salt curing$(). Raw meat and fish are packed in salt, the tub is sealed, and after two days the food comes out $(thing)Salt-Cured$().$(br2)Every kind of wood makes its own tub."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "firmasalting:crafting/wood/salting_tub/oak",
+      "text": "Five $(thing)Lumber$() of one wood."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Filling the Tub",
+      "text": "$(item)Use$() the tub to open it. The six slots on the left take $(thing)raw meat and fish$(); the slot on the right takes $(l:food/decay)Salt$().$(br2)It takes one salt for every two pieces of food. The tub tells you how much it needs and how long the cure will take."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Sealing",
+      "text": "Press $(thing)Seal$() in the tub, or $(item)sneak-use$() it with an empty hand. The lid goes on and nothing can be taken out or put in.$(br2)While sealed, the food is $(thing)Preserved$(), as in a sealed barrel.$(br2)Rotten food will not cure."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Opening",
+      "text": "After $(bold)two days$() the food is cured and the salt is used up. Open the tub to take it out.$(br2)Opening the tub early stops the cure. The salt is kept, but you have to start again.$(br2)The cure counts while you are away, so the tub can be left alone."
+    }
+  ],
+  "extra_recipe_mappings": {
+    "firmasalting:wood/salting_tub/oak": 0
+  }
+}
