@@ -99,6 +99,7 @@ public class SaltingGameTests {
         if (!kubeJS()) check(h, !t.isCurable(food("tfc:food/cooked_cod", 1)), "cooked cod should not be curable");
         check(h, !t.isCurable(salt(1)), "salt is not food");
         check(h, !t.isCurable(new ItemStack(Items.DIRT)), "dirt is not food");
+        check(h, !t.isCurable(new ItemStack(Items.COD)), "vanilla cod has no TFC food data");
         check(h, t.isSalt(salt(1)), "TFC salt is curing salt");
         check(h, !t.isSalt(new ItemStack(Items.SUGAR)), "sugar is not salt");
         h.succeed();

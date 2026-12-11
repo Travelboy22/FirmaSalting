@@ -1,3 +1,9 @@
+# Firma Salting 1.0.1 (NeoForge 1.21.1)
+
+## Fixed
+
+- The tub no longer takes items that are in the curable tag but have no TFC food data, such as vanilla raw cod. Before, they could be sealed in, used up salt and came out unchanged. Salt curing recipes now only match TFC food.
+
 # Firma Salting 1.0.0 (NeoForge 1.21.1)
 
 First release.

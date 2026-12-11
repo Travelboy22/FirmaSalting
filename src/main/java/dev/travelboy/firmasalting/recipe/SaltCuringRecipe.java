@@ -94,7 +94,8 @@ public record SaltCuringRecipe(Ingredient ingredient, Ingredient salt, int items
 
     @Override
     public boolean matches(SingleRecipeInput input, Level level) {
-        return ingredient.test(input.item());
+        // Only TFC food can carry a trait: a tagged item without food data (vanilla meat in a TFC world) is not curable.
+        return FoodCapability.has(input.item()) && ingredient.test(input.item());
     }
 
     @Override

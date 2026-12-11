@@ -30,3 +30,4 @@ gametest.log
 gametest-kjs.log
 gametest-addons.log
 mcp-client.log
+/run-mp-*/
