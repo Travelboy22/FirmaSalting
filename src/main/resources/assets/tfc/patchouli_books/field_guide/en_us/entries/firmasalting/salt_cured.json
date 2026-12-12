@@ -18,7 +18,7 @@
     {
       "type": "patchouli:text",
       "title": "Keeping It Longer",
-      "text": "Salt-Cured stacks with other ways of keeping food. Store it in a sealed $(thing)vessel$() and it lasts longer still.$(br2)A tub of salt fish set aside in autumn can carry a household through the winter."
+      "text": "Salt-Cured stacks with other ways of keeping food. Store it in a sealed $(thing)vessel$() and it lasts longer still, or pack it in a full $(l:firmasalting/salt_barrel)Salt Barrel$() to keep it for a year or two.$(br2)A tub of salt fish set aside in autumn can carry a household through the winter."
     }
   ]
 }

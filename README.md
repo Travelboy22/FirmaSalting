@@ -4,6 +4,8 @@ Dry-salt curing for TerraFirmaCraft on NeoForge 1.21.1.
 
 Pack raw meat and fish in salt in a wooden Salting Tub, seal it, and after two in-game days the food comes out **Salt-Cured**. Salt-Cured food spoils at a quarter of the normal rate, slower than food that was only Salted in a crafting grid. It is the salt fish and salt pork of the ancient world: food put by in autumn to last the winter.
 
+For the long haul, pack Salt-Cured food in a full **Salt Barrel**, where it keeps for one to two years, as ships and armies kept their salt meat.
+
 ## How it works
 
 1. Craft a **Salting Tub** from five lumber of one wood (`L L` over `LLL`). Every TFC wood has its own tub, and so do the ArborFirmaCraft and Beneath woods when those mods are installed.
@@ -13,6 +15,16 @@ Pack raw meat and fish in salt in a wooden Salting Tub, seal it, and after two i
 5. Open the tub (Open button, or sneak-use again) and take the food out. The Preserved trait comes off.
 
 Opening the tub before the cure is done cancels it: no salt is used, and the food comes out as it went in. Rotten food never cures and uses no salt.
+
+## The Salt Barrel
+
+1. Craft a **Salt Barrel** from seven lumber of one wood and one salt (`L L`, `LSL`, `LLL`). Every wood that has a tub has a barrel.
+2. Fill it like a composter: use salt on it to pour one in, or sneak-use to pour in the whole stack. It takes 16 salt (configurable); the salt rises in 8 layers. Using it before it is full shows how much salt it has.
+3. Once full, use it to open it: nine slots that take only **Salt-Cured** food that is not rotten.
+4. Packed food gets the **Salt-Packed** trait and keeps 1 to 2 TFC years: 2 when freshly cured, 1 when about to spoil, in between by its share of life left. A TFC year follows TFC's month length and day length.
+5. Food taken out (by hand, by hopper or by breaking the barrel) loses Salt-Packed and spoils at its Salt-Cured rate again, keeping the share of its life it had left: taken out at once, it is as it was; left in for its whole time, it is rotten.
+
+The salt is never used up. Breaking the barrel drops the salt, the food (unpacked) and the barrel.
 
 ## The Salt-Cured trait
 
@@ -26,14 +38,17 @@ Opening the tub before the cure is done cancels it: no salt is used, and the foo
 | Block | Id | Notes |
 |---|---|---|
 | Salting Tub (one per wood) | `firmasalting:wood/salting_tub/<wood>` | Very large, very heavy (TFC size). Breaks with an axe. Drops its contents when broken. |
+| Salt Barrel (one per wood) | `firmasalting:wood/salt_barrel/<wood>` | Very large, very heavy. Breaks with an axe. Drops its salt and food when broken. |
 
 There are no other items: curing only adds a trait to TFC's own food.
 
 Hoppers and pipes can put food and salt into an open tub and take out cured food (configurable). A sealed tub refuses them. Comparators read 0 for an empty tub, 1 with food in it, 2 while curing and 3 when cured.
 
+Hoppers and pipes can fill a Salt Barrel with salt, put Salt-Cured food into a full one and take food out (it comes out unpacked). Comparators read the salt layers (0 to 8), then 9 to 15 as a full barrel fills with food.
+
 ## Field guide
 
-The mod adds a **Salting** category to TFC's field guide with pages on the tub and on Salt-Cured food.
+The mod adds a **Salting** category to TFC's field guide with pages on the tub, the barrel and Salt-Cured food.
 
 ## For modpack makers
 
@@ -47,7 +62,10 @@ The mod adds a **Salting** category to TFC's field guide with pages on the tub a
 | `tub.durationMultiplier` | 1.0 | 0.01 to 100.0 | Multiplies every curing recipe's duration. |
 | `tub.saltMultiplier` | 1.0 | 0.01 to 100.0 | Multiplies the salt every curing recipe needs (rounded up, at least 1 per stack). |
 | `tub.checkInterval` | 20 | 1 to 1200 | Ticks between a sealed tub's checks. Curing is timed on TFC's calendar, so this only changes how soon a finished cure shows. |
-| `tub.automation` | true | | Hoppers and pipes can use an open tub. |
+| `tub.automation` | true | | Hoppers and pipes can use an open tub and a barrel. |
+| `barrel.saltToFill` | 16 | 1 to 256 | Salt that fills a Salt Barrel. |
+| `barrel.minYears` | 1.0 | 0.0 to 100.0 | TFC years food about to spoil keeps in a full barrel. |
+| `barrel.maxYears` | 2.0 | 0.0 to 100.0 | TFC years freshly cured food keeps in a full barrel. |
 
 ### Recipes: `firmasalting:salt_curing`
 
@@ -84,12 +102,14 @@ The first recipe whose ingredient matches a stack is used for it. Only stacks wi
 | Tag | Default | Used for |
 |---|---|---|
 | `#firmasalting:curable` (item) | `#c:foods/raw_meat` (TFC puts every raw fish in it too) | The default curing recipe. |
-| `#firmasalting:curing_salt` (item) | `tfc:powder/salt` | The default salt. |
+| `#firmasalting:curing_salt` (item) | `tfc:powder/salt` | The default salt, the barrel's salt and its recipe. |
 | `#firmasalting:salting_tubs` (item and block) | every tub | TFC item size, axe mining. |
+| `#firmasalting:salt_barrels` (item and block) | every barrel | TFC item size, axe mining. |
 
 ### TFC data
 
-- `data/firmasalting/tfc/item_size/salting_tub.json`: tubs are very large and very heavy.
+- `data/firmasalting/tfc/item_size/salting_tub.json` and `salt_barrel.json`: tubs and barrels are very large and very heavy.
+- Food in a barrel carries the trait `firmasalting:salt_packed` (a marker, modifier 1.0) and the item component `firmasalting:packed` (when it went in, how long it keeps, how long it had left), which the barrel uses to give it back its normal life.
 - **TFC recipe override:** `data/tfc/recipe/crafting/salting.json` replaces TFC's crafting-grid salting recipe with the same recipe plus `"tfc:lacks_trait": "firmasalting:salt_cured"`, so Salt-Cured food cannot also be Salted. A pack that edits TFC's salting recipe should keep that condition.
 
 ### Java events (NeoForge event bus, server side)
@@ -131,7 +151,8 @@ Without KubeJS the same hooks are there as the Java events above, which KubeJS c
 
 - **TerraFirmaCraft 4.2.16 or newer** (required).
 - **Patchouli** (needed by TFC for the field guide).
-- **ArborFirmaCraft** and **Beneath**: their woods get tubs when installed.
+- **ArborFirmaCraft** and **Beneath**: their woods get tubs and barrels when installed.
+- **Firmalife** (tested with 3.0.16): Salt-Cured food that is also Brined can be smoked, and Smoked raw meat can be salt-cured; cellar food shelves add their trait to Salt-Cured food. All these traits stack, and the barrel keeps them.
 
 ## Requirements
 

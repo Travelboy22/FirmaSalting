@@ -17,6 +17,9 @@ public final class FSConfig {
     public static final ModConfigSpec.DoubleValue SALT_MULTIPLIER;
     public static final ModConfigSpec.IntValue CHECK_INTERVAL;
     public static final ModConfigSpec.BooleanValue AUTOMATION;
+    public static final ModConfigSpec.IntValue BARREL_SALT;
+    public static final ModConfigSpec.DoubleValue BARREL_MIN_YEARS;
+    public static final ModConfigSpec.DoubleValue BARREL_MAX_YEARS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -39,6 +42,15 @@ public final class FSConfig {
             .defineInRange("checkInterval", 20, 1, 1200);
         AUTOMATION = b.comment("Hoppers and pipes can put food and salt into an open tub and take cured food out. A sealed tub always refuses them. Default true.")
             .define("automation", true);
+        b.pop();
+
+        b.comment("The Salt Barrel").push("barrel");
+        BARREL_SALT = b.comment("Salt it takes to fill a Salt Barrel (it fills in 8 visible layers). Only a full barrel takes food. Default 16. Range 1 to 256.")
+            .defineInRange("saltToFill", 16, 1, 256);
+        BARREL_MIN_YEARS = b.comment("TFC years Salt-Cured food keeps in a full Salt Barrel when it is just about to spoil as it goes in. Default 1.0. Range 0.0 to 100.0.")
+            .defineInRange("minYears", 1.0, 0.0, 100.0);
+        BARREL_MAX_YEARS = b.comment("TFC years freshly Salt-Cured food keeps in a full Salt Barrel. Food in between gets a time in between, by its share of life left. Default 2.0. Range 0.0 to 100.0.")
+            .defineInRange("maxYears", 2.0, 0.0, 100.0);
         b.pop();
 
         SERVER_SPEC = b.build();

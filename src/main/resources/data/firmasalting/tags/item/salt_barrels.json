@@ -1,0 +1,88 @@
+{
+  "values": [
+    "firmasalting:wood/salt_barrel/acacia",
+    "firmasalting:wood/salt_barrel/ash",
+    "firmasalting:wood/salt_barrel/aspen",
+    "firmasalting:wood/salt_barrel/birch",
+    "firmasalting:wood/salt_barrel/blackwood",
+    "firmasalting:wood/salt_barrel/chestnut",
+    "firmasalting:wood/salt_barrel/douglas_fir",
+    "firmasalting:wood/salt_barrel/hickory",
+    "firmasalting:wood/salt_barrel/kapok",
+    "firmasalting:wood/salt_barrel/mangrove",
+    "firmasalting:wood/salt_barrel/maple",
+    "firmasalting:wood/salt_barrel/oak",
+    "firmasalting:wood/salt_barrel/palm",
+    "firmasalting:wood/salt_barrel/pine",
+    "firmasalting:wood/salt_barrel/rosewood",
+    "firmasalting:wood/salt_barrel/sequoia",
+    "firmasalting:wood/salt_barrel/spruce",
+    "firmasalting:wood/salt_barrel/sycamore",
+    "firmasalting:wood/salt_barrel/white_cedar",
+    "firmasalting:wood/salt_barrel/willow",
+    {
+      "id": "firmasalting:wood/salt_barrel/araucaria",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/baobab",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/beech",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/cypress",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/eucalyptus",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/fig",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/ginkgo",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/hevea",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/ipe",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/ironwood",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/mahoe",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/mahogany",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/teak",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/tualang",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/crimson",
+      "required": false
+    },
+    {
+      "id": "firmasalting:wood/salt_barrel/warped",
+      "required": false
+    }
+  ]
+}

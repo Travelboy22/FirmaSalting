@@ -13,5 +13,7 @@
   "firmasalting.tub.opened": "Opened before the cure was done. No salt was used.",
   "firmasalting.tub.opened_cured": "The food is salt-cured.",
   "firmasalting.time.hours": "%s h",
-  "firmasalting.time.days": "%s days"
+  "firmasalting.time.days": "%s days",
+  "firmasalting.tooltip.food_trait.salt_packed": "Salt-Packed",
+  "firmasalting.barrel.fill": "Salt: %s / %s. Fill the barrel with salt first."
 }

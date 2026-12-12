@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L L",
+    "LSL",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "tfc:wood/lumber/douglas_fir"
+    },
+    "S": {
+      "tag": "firmasalting:curing_salt"
+    }
+  },
+  "result": {
+    "id": "firmasalting:wood/salt_barrel/douglas_fir",
+    "count": 1
+  }
+}

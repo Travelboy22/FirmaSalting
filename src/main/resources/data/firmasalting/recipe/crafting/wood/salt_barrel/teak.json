@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "afc"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L L",
+    "LSL",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "afc:wood/lumber/teak"
+    },
+    "S": {
+      "tag": "firmasalting:curing_salt"
+    }
+  },
+  "result": {
+    "id": "firmasalting:wood/salt_barrel/teak",
+    "count": 1
+  }
+}

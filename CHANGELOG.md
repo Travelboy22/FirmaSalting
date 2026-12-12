@@ -1,3 +1,17 @@
+# Firma Salting 1.1.0 (NeoForge 1.21.1)
+
+## New
+
+- **Salt Barrel** (`firmasalting:wood/salt_barrel/<wood>`), one for every wood that has a tub. Crafted from seven lumber and one salt (`L L`, `LSL`, `LLL`). Fill it with salt like a composter (16 salt, shown in 8 layers; sneak to pour in a whole stack). Once full it opens as a 9-slot inventory for Salt-Cured food.
+- Food packed in a full barrel gets the **Salt-Packed** trait (`firmasalting:salt_packed`) and keeps 1 to 2 TFC years, by its share of life left when it went in. Taken out, it spoils at its Salt-Cured rate again, keeping the share of its life it had left. The salt is never used up.
+- Hoppers and pipes can fill a barrel with salt, put cured food in and take food out. Comparator output 0 to 8 for the salt, 9 to 15 for the food in a full barrel.
+- Server config section `barrel`: `saltToFill`, `minYears`, `maxYears`.
+- Field guide page for the Salt Barrel.
+
+## Compatibility
+
+- Tested with Firmalife 3.0.16: smoking brined Salt-Cured food, salt-curing smoked meat and cellar food shelves all work, and the traits stack.
+
 # Firma Salting 1.0.1 (NeoForge 1.21.1)
 
 ## Fixed

@@ -44,6 +44,10 @@ dependencies {
         runtimeOnly "maven.modrinth:arborfirmacraft-afc:Q6lBVXm5"
         runtimeOnly "maven.modrinth:beneath:oZpTimLy"
     }
+    // Firmalife compatibility checks: gradlew runGameTestServer -PwithFirmalife (dev only, never in the jar)
+    if (project.hasProperty('withFirmalife')) {
+        runtimeOnly "maven.modrinth:firmalife:399OE1al"
+    }
 }
 
 neoForge {

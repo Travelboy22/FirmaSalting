@@ -5,7 +5,8 @@ x0, z0 is the north-west corner of the site and y0 the ground level players stan
 
 The site is a small salting yard by the water: a limestone floor under a lean-to roof, a row of salting tubs in
 different woods (one filled and ready to seal, one sealed that finishes its cure as soon as the world runs, one with
-salt only, one empty), a supply chest, a workbench, a TFC barrel and the field guide on a lectern, with signs.
+salt only, one empty), a second row of salt barrels (empty, half full, two full and ready for the cured food from
+the sealed tub), a supply chest, a workbench, a TFC barrel and the field guide on a lectern, with signs.
 """
 import json
 import pathlib
@@ -51,6 +52,11 @@ def tub(x, z, wood, slots, sealed=False, salt_state=False):
     c(f"setblock {P(x, 0, z)} firmasalting:wood/salting_tub/{wood}{state}{nbt}")
 
 
+def barrel(x, z, wood, salt):
+    layers = 8 if salt >= 16 else min(7, salt * 8 // 16)
+    c(f"setblock {P(x, 0, z)} firmasalting:wood/salt_barrel/{wood}[layers={layers}]{{inventory:{{Size:9,Items:[]}},salt:{salt}}}")
+
+
 # Site: a limestone podium x -1..15, z -1..8 under a lean-to, steps down on the south side.
 # Players stand on y 0; the podium reaches down to y -6 so it meets the ground on a slope.
 c("# Firma Salting showcase. Rebuild with /function firmasalting_showcase:build")
@@ -83,6 +89,12 @@ tub(6, 2, "douglas_fir", [(6, "tfc:powder/salt", 16)], salt_state=True)
 tub(8, 2, "chestnut", [])
 tub(10, 2, "ash", [(0, "tfc:food/lake_trout", 10), (1, "tfc:food/rainbow_trout", 10), (6, "tfc:powder/salt", 20)], salt_state=True)
 
+# Salt barrels, a second row in front of the tubs, at odd x so the tubs stay reachable between them
+barrel(3, 4, "oak", 0)
+barrel(5, 4, "spruce", 8)
+barrel(7, 4, "birch", 16)
+barrel(9, 4, "pine", 16)
+
 # Workbench, barrel and chest along the side
 c(f"setblock {P(12, 0, 2)} tfc:wood/workbench/oak")
 c(f"setblock {P(12, 0, 3)} tfc:wood/barrel/oak")
@@ -90,7 +102,8 @@ chest = [(0, "tfc:food/cod", 32), (1, "tfc:food/salmon", 32), (2, "tfc:food/pork
          (4, "tfc:food/venison", 16), (5, "tfc:food/bluegill", 16), (9, "tfc:powder/salt", 64), (10, "tfc:powder/salt", 64),
          (11, "tfc:powder/salt", 64), (18, "tfc:wood/lumber/oak", 32), (19, "tfc:wood/lumber/spruce", 32),
          (20, "tfc:wood/lumber/birch", 32), (21, "firmasalting:wood/salting_tub/birch", 2),
-         (22, "firmasalting:wood/salting_tub/pine", 2)]
+         (22, "firmasalting:wood/salting_tub/pine", 2), (23, "firmasalting:wood/salt_barrel/birch", 2),
+         (24, "firmasalting:wood/salt_barrel/pine", 2)]
 c(f"setblock {P(12, 0, 4)} minecraft:air")
 c(f"setblock {P(12, 0, 4)} tfc:wood/chest/oak[facing=west]{{Items:{items_nbt(chest)}}}")
 
@@ -104,6 +117,10 @@ sign(4, 1, ["Sealed and", "cured.", "Open it to take", "the food out"])
 sign(6, 1, ["Salt only.", "Add raw fish", "or meat, seal,", "wait two days"])
 sign(8, 1, ["An empty tub"])
 sign(10, 1, ["Lake fish,", "ready to seal"])
+sign(3, 3, ["Salt Barrel", "Use salt on it", "to fill it"])
+sign(5, 3, ["Half full.", "16 salt fills", "a barrel"])
+sign(7, 3, ["Full. Pack", "Salt-Cured food", "here: it keeps", "1 to 2 years"])
+sign(9, 3, ["Full. Try the", "cured food from", "the spruce tub"])
 
 c(f"setworldspawn {P(7, 0, 6)}")
 c(f"tp @a {P(7, 0, 6)} 180 15")

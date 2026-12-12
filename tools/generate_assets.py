@@ -72,9 +72,45 @@ write(f"assets/{MOD}/models/block/salting_tub_item.json", {
     "textures": {"particle": "#planks", "band": f"{MOD}:block/tub_band", "salt": f"{MOD}:block/salt_layer"},
     "elements": BASE + SALT})
 
+# ------------------------------------------------------------------ salt barrel templates
+BARREL = [
+    box([1, 0, 1], [15, 1, 15], "#planks"),
+    box([1, 1, 1], [15, 16, 2], "#planks"),
+    box([1, 1, 14], [15, 16, 15], "#planks"),
+    box([1, 1, 2], [2, 16, 14], "#planks"),
+    box([14, 1, 2], [15, 16, 14], "#planks"),
+]
+# two hoops around the outside, as on the tub
+for y0 in (3, 12):
+    y1 = y0 + 1
+    BARREL += [
+        box([0.5, y0, 0.5], [15.5, y1, 1], "#band", ["north", "up", "down", "east", "west"]),
+        box([0.5, y0, 15], [15.5, y1, 15.5], "#band", ["south", "up", "down", "east", "west"]),
+        box([0.5, y0, 1], [1, y1, 15], "#band", ["west", "up", "down"]),
+        box([15, y0, 1], [15.5, y1, 15], "#band", ["east", "up", "down"]),
+    ]
+
+
+def barrel_salt(level):
+    return [box([2, 1, 2], [14, 1 + level * 14 / 8, 14], "#salt", ["up"])]
+
+
+write(f"assets/{MOD}/models/block/salt_barrel_base.json", {
+    "parent": "block/block", "ambientocclusion": False,
+    "textures": {"particle": "#planks", "band": f"{MOD}:block/tub_band"}, "elements": BARREL})
+for level in range(1, 9):
+    write(f"assets/{MOD}/models/block/salt_barrel_salt_{level}.json", {
+        "ambientocclusion": False, "textures": {"particle": f"{MOD}:block/salt_layer", "salt": f"{MOD}:block/salt_layer"},
+        "elements": barrel_salt(level)})
+write(f"assets/{MOD}/models/block/salt_barrel_item.json", {
+    "parent": "block/block", "ambientocclusion": False,
+    "textures": {"particle": "#planks", "band": f"{MOD}:block/tub_band", "salt": f"{MOD}:block/salt_layer"},
+    "elements": BARREL + barrel_salt(8)})
+
 # ------------------------------------------------------------------ per wood
 lang = {}
 tub_ids = []
+barrel_ids = []
 for mod, wood in WOODS:
     name = f"wood/salting_tub/{wood}"
     rid = f"{MOD}:{name}"
@@ -99,6 +135,24 @@ for mod, wood in WOODS:
                    "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
     lang[f"block.{MOD}.{name.replace('/', '.')}"] = " ".join(p.capitalize() for p in wood.split("_")) + " Salting Tub"
 
+    bname = f"wood/salt_barrel/{wood}"
+    bid = f"{MOD}:{bname}"
+    barrel_ids.append((mod, bid))
+    write(f"assets/{MOD}/models/block/{bname}.json", {"parent": f"{MOD}:block/salt_barrel_base", "textures": {"planks": planks}})
+    write(f"assets/{MOD}/models/item/{bname}.json", {"parent": f"{MOD}:block/salt_barrel_item", "textures": {"planks": planks}})
+    write(f"assets/{MOD}/blockstates/{bname}.json", {"multipart": [{"apply": {"model": f"{MOD}:block/{bname}"}}] + [
+        {"when": {"layers": str(level)}, "apply": {"model": f"{MOD}:block/salt_barrel_salt_{level}"}} for level in range(1, 9)]})
+    write(f"data/{MOD}/recipe/crafting/{bname}.json", {**cond(mod),
+        "type": "minecraft:crafting_shaped", "category": "misc",
+        "pattern": ["L L", "LSL", "LLL"],
+        "key": {"L": {"item": f"{mod}:wood/lumber/{wood}"}, "S": {"tag": f"{MOD}:curing_salt"}},
+        "result": {"id": bid, "count": 1}})
+    write(f"data/{MOD}/loot_table/blocks/{bname}.json", {**cond(mod),
+        "type": "minecraft:block",
+        "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": bid}],
+                   "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    lang[f"block.{MOD}.{bname.replace('/', '.')}"] = " ".join(p.capitalize() for p in wood.split("_")) + " Salt Barrel"
+
 
 def tag_values(ids):
     return [rid if mod == "tfc" else {"id": rid, "required": False} for mod, rid in ids]
@@ -106,8 +160,11 @@ def tag_values(ids):
 
 write(f"data/{MOD}/tags/item/salting_tubs.json", {"values": tag_values(tub_ids)})
 write(f"data/{MOD}/tags/block/salting_tubs.json", {"values": tag_values(tub_ids)})
-write("data/minecraft/tags/block/mineable/axe.json", {"values": [f"#{MOD}:salting_tubs"]})
+write(f"data/{MOD}/tags/item/salt_barrels.json", {"values": tag_values(barrel_ids)})
+write(f"data/{MOD}/tags/block/salt_barrels.json", {"values": tag_values(barrel_ids)})
+write("data/minecraft/tags/block/mineable/axe.json", {"values": [f"#{MOD}:salting_tubs", f"#{MOD}:salt_barrels"]})
 write(f"data/{MOD}/tfc/item_size/salting_tub.json", {"ingredient": {"tag": f"{MOD}:salting_tubs"}, "size": "very_large", "weight": "very_heavy"})
+write(f"data/{MOD}/tfc/item_size/salt_barrel.json", {"ingredient": {"tag": f"{MOD}:salt_barrels"}, "size": "very_large", "weight": "very_heavy"})
 
 # ------------------------------------------------------------------ lang (static keys live in tools/lang_static.json)
 with open(os.path.join("tools", "lang_static.json"), encoding="utf-8") as f:

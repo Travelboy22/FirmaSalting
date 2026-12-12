@@ -20,5 +20,14 @@ public final class FSTraits {
     public static final DeferredHolder<FoodTrait, FoodTrait> SALT_CURED = TRAITS.register("salt_cured",
         () -> new FoodTrait(FSConfig::saltCuredModifier, "firmasalting.tooltip.food_trait.salt_cured"));
 
+    /**
+     * firmasalting:salt_packed, only on food inside a full Salt Barrel. It is a marker (modifier 1.0, no change of
+     * rate): the barrel moves the food's creation date itself so it lasts the 1 to 2 years worked out in
+     * {@link dev.travelboy.firmasalting.packing.SaltPacking}, which keeps the date positive (TFC reads negative dates as
+     * special flags). The trait comes off when the food leaves the barrel.
+     */
+    public static final DeferredHolder<FoodTrait, FoodTrait> SALT_PACKED = TRAITS.register("salt_packed",
+        () -> new FoodTrait(() -> 1.0, "firmasalting.tooltip.food_trait.salt_packed"));
+
     private FSTraits() {}
 }

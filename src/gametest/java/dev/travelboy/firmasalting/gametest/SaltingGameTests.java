@@ -26,7 +26,13 @@ import java.util.List;
 
 import dev.travelboy.firmasalting.FirmaSalting;
 import dev.travelboy.firmasalting.api.SaltCureEvent;
+import dev.travelboy.firmasalting.block.SaltBarrelBlock;
+import dev.travelboy.firmasalting.block.SaltBarrelBlockEntity;
 import dev.travelboy.firmasalting.block.SaltingTubBlock;
+import dev.travelboy.firmasalting.menu.SaltBarrelMenu;
+import dev.travelboy.firmasalting.packing.PackedFood;
+import dev.travelboy.firmasalting.packing.SaltPacking;
+import dev.travelboy.firmasalting.registry.FSComponents;
 import dev.travelboy.firmasalting.block.SaltingTubBlockEntity;
 import dev.travelboy.firmasalting.recipe.SaltCuringRecipe;
 import dev.travelboy.firmasalting.registry.FSBlocks;
@@ -378,11 +384,192 @@ public class SaltingGameTests {
         h.succeed();
     }
 
-    /** Every TFC wood has a tub. */
+    // ---------- salt barrel ----------
+
+    private static SaltBarrelBlockEntity barrel(GameTestHelper h, int salt) {
+        h.setBlock(TUB, FSBlocks.BARRELS.get("oak").get());
+        SaltBarrelBlockEntity b = (SaltBarrelBlockEntity) h.getBlockEntity(TUB);
+        b.addSalt(salt);
+        return b;
+    }
+
+    /** Freshly Salt-Cured food. */
+    private static ItemStack curedFood(String id, int count) {
+        return FoodCapability.applyTrait(food(id, count), FSTraits.SALT_CURED);
+    }
+
+    private static long now() {
+        return net.dries007.tfc.util.calendar.Calendars.SERVER.getTicks();
+    }
+
+    private static long left(ItemStack s) {
+        return FoodCapability.get(s).getRottenDate() - now();
+    }
+
+    private static long year() {
+        return SaltPacking.yearTicks(net.dries007.tfc.util.calendar.Calendars.SERVER);
+    }
+
+    private static boolean near(double a, double b, double tolerance) {
+        return Math.abs(a - b) <= Math.abs(b) * tolerance + 25000;
+    }
+
+    /** Salt fills the barrel in layers up to 16; only a full barrel takes food, and only Salt-Cured food. */
+    @GameTest(template = T)
+    public static void barrelFilling(GameTestHelper h) {
+        SaltBarrelBlockEntity b = barrel(h, 0);
+        check(h, h.getBlockState(TUB).getValue(SaltBarrelBlock.LAYERS) == 0, "empty barrel shows salt");
+        check(h, b.addSalt(15) == 15 && !b.isFull(), "15 salt filled the barrel");
+        check(h, h.getBlockState(TUB).getValue(SaltBarrelBlock.LAYERS) == 7, "15 salt is not 7 layers: " + h.getBlockState(TUB).getValue(SaltBarrelBlock.LAYERS));
+        check(h, !b.inventory().isItemValid(0, curedFood("tfc:food/cod", 1)), "a barrel that is not full took food");
+        check(h, b.addSalt(5) == 1 && b.isFull() && b.salt() == 16, "the barrel did not stop at 16 salt");
+        check(h, h.getBlockState(TUB).getValue(SaltBarrelBlock.LAYERS) == 8, "a full barrel is not 8 layers");
+        check(h, b.inventory().isItemValid(0, curedFood("tfc:food/cod", 1)), "a full barrel refused cured cod");
+        check(h, !b.inventory().isItemValid(0, food("tfc:food/cod", 1)), "a full barrel took uncured cod");
+        check(h, !b.inventory().isItemValid(0, salt(1)), "a full barrel took salt as food");
+        check(h, b.automationHandler().insertItem(SaltBarrelBlockEntity.SLOTS, salt(3), false).getCount() == 3, "a hopper overfilled the barrel");
+        h.succeed();
+    }
+
+    /** A hopper can fill the barrel with salt through its extra slot. */
+    @GameTest(template = T)
+    public static void barrelHopperSalt(GameTestHelper h) {
+        SaltBarrelBlockEntity b = barrel(h, 10);
+        ItemStack rest = b.automationHandler().insertItem(SaltBarrelBlockEntity.SLOTS, salt(10), false);
+        check(h, rest.getCount() == 4 && b.isFull(), "hopper salt: rest " + rest.getCount() + " salt " + b.salt());
+        h.succeed();
+    }
+
+    /** Fresh cured food keeps 2 years in the barrel, half-spent food 1.5; out again it has its old time back. */
+    @GameTest(template = T)
+    public static void barrelPacking(GameTestHelper h) {
+        SaltBarrelBlockEntity b = barrel(h, 16);
+        ItemStack fresh = curedFood("tfc:food/cod", 4);
+        long freshLeft = left(fresh);
+        check(h, b.inventory().insertItem(0, fresh, false).isEmpty(), "barrel refused fresh cured cod");
+        ItemStack in = b.inventory().getStackInSlot(0);
+        check(h, SaltPacking.isPacked(in) && has(in, FSTraits.SALT_PACKED) && cured(in), "food in the barrel is not packed");
+        check(h, near(left(in), 2 * year(), 0.01), "fresh food keeps " + left(in) + " ticks, not 2 years (" + 2 * year() + ")");
+
+        // half-spent food: needs a world older than half the food's life (TFC dates cannot go below 0)
+        ItemStack half = curedFood("tfc:food/pork", 2);
+        var hf = FoodCapability.get(half);
+        long life = hf.getRottenDate() - hf.getCreationDate();
+        boolean oldWorld = now() - life / 2 > 0;
+        long halfLeft = 0;
+        if (oldWorld) {
+            FoodCapability.setCreationDate(half, now() - life / 2);
+            halfLeft = left(half);
+            b.inventory().insertItem(1, half, false);
+            check(h, near(left(b.inventory().getStackInSlot(1)), 1.5 * year(), 0.01), "half-spent food keeps " + left(b.inventory().getStackInSlot(1)) + ", not 1.5 years");
+        } else {
+            long ticks = SaltPacking.packedTicks(0.5, net.dries007.tfc.util.calendar.Calendars.SERVER);
+            check(h, near(ticks, 1.5 * year(), 0.001), "half share keeps " + ticks + ", not 1.5 years");
+            check(h, near(SaltPacking.packedTicks(0, net.dries007.tfc.util.calendar.Calendars.SERVER), year(), 0.001), "no life left does not keep 1 year");
+        }
+
+        ItemStack out = b.inventory().extractItem(0, 4, false);
+        check(h, out.getCount() == 4 && !SaltPacking.isPacked(out) && !has(out, FSTraits.SALT_PACKED) && cured(out), "food taken out is still packed or lost Salt-Cured");
+        check(h, near(left(out), freshLeft, 0.01), "food taken out has " + left(out) + " left, not " + freshLeft);
+        if (oldWorld) {
+            ItemStack out2 = b.inventory().extractItem(1, 2, false);
+            check(h, near(left(out2), halfLeft, 0.01), "half-spent food taken out has " + left(out2) + " left, not " + halfLeft);
+        }
+        h.succeed();
+    }
+
+    /** Time in the barrel uses up the same share of the food's life; the whole time makes it rotten. */
+    @GameTest(template = T)
+    public static void barrelTime(GameTestHelper h) {
+        SaltBarrelBlockEntity b = barrel(h, 16);
+        ItemStack fresh = curedFood("tfc:food/cod", 1);
+        long freshLeft = left(fresh);
+        ItemStack packed = SaltPacking.pack(fresh, h.getLevel());
+        PackedFood d = packed.get(FSComponents.PACKED.get());
+        // as if a quarter of the barrel time had passed
+        ItemStack quarter = packed.copy();
+        quarter.set(FSComponents.PACKED.get(), new PackedFood(d.packedAt() - d.packedTicks() / 4, d.packedTicks(), d.remaining()));
+        ItemStack q = SaltPacking.unpack(quarter, h.getLevel());
+        // in a world younger than the food's life the creation date stops at 0, so the food can come out fresher
+        var qf = FoodCapability.get(q);
+        double expect = Math.max(freshLeft * 0.75, (qf.getRottenDate() - qf.getCreationDate()) - now());
+        check(h, near(left(q), expect, 0.01), "after a quarter of the time: " + left(q) + ", not " + (long) expect);
+        check(h, left(q) < freshLeft, "a quarter of the time in the barrel used none of the food's life");
+        ItemStack all = packed.copy();
+        all.set(FSComponents.PACKED.get(), new PackedFood(d.packedAt() - d.packedTicks() - 1, d.packedTicks(), d.remaining()));
+        check(h, FoodCapability.isRotten(SaltPacking.unpack(all, h.getLevel())), "food left in past its time is not rotten");
+        h.succeed();
+    }
+
+    /** Shift-clicking food out of the menu gives unpacked food; shift-clicking cured food in packs it. */
+    @GameTest(template = T)
+    public static void barrelMenu(GameTestHelper h) {
+        SaltBarrelBlockEntity b = barrel(h, 16);
+        Player p = player(h);
+        p.getInventory().setItem(0, curedFood("tfc:food/cod", 3));
+        p.getInventory().setItem(1, food("tfc:food/cod", 3));
+        SaltBarrelMenu menu = new SaltBarrelMenu(1, p.getInventory(), b);
+        int hotbar0 = SaltBarrelBlockEntity.SLOTS + 27;
+        menu.quickMoveStack(p, hotbar0);
+        check(h, SaltPacking.isPacked(b.inventory().getStackInSlot(0)), "shift-click did not pack the cured cod");
+        menu.quickMoveStack(p, hotbar0 + 1);
+        check(h, p.getInventory().getItem(1).getCount() == 3, "uncured cod went into the barrel");
+        menu.quickMoveStack(p, 0);
+        check(h, b.inventory().getStackInSlot(0).isEmpty(), "shift-click left food in the barrel");
+        int found = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (SaltPacking.isPacked(s)) h.fail("packed food in the player's inventory");
+            if (cured(s)) found += s.getCount();
+        }
+        check(h, found == 3, "player got " + found + " cured cod back, not 3");
+        h.succeed();
+    }
+
+    /** Breaking the barrel drops its salt, the barrel, and the food unpacked. */
+    @GameTest(template = T)
+    public static void barrelBreakDrops(GameTestHelper h) {
+        SaltBarrelBlockEntity b = barrel(h, 16);
+        b.inventory().insertItem(0, curedFood("tfc:food/cod", 2), false);
+        h.getLevel().destroyBlock(h.absolutePos(TUB), true);
+        h.runAfterDelay(2, () -> {
+            int salt = 0, cod = 0;
+            boolean barrelItem = false;
+            for (var e : h.getEntities(net.minecraft.world.entity.EntityType.ITEM)) {
+                ItemStack s = e.getItem();
+                if (s.is(item("tfc:powder/salt"))) salt += s.getCount();
+                if (s.is(item("tfc:food/cod"))) {
+                    cod += s.getCount();
+                    check(h, !SaltPacking.isPacked(s) && !has(s, FSTraits.SALT_PACKED), "dropped food still packed");
+                }
+                if (s.is(FSBlocks.BARRELS.get("oak").get().asItem())) barrelItem = true;
+            }
+            check(h, salt == 16 && cod == 2 && barrelItem, "drops: salt " + salt + " cod " + cod + " barrel " + barrelItem);
+            check(h, h.getLevel().getBlockState(h.absolutePos(TUB)).isAir(), "the barrel came back");
+            h.succeed();
+        });
+    }
+
+    /** The barrel survives a save and load with its salt and packed food. */
+    @GameTest(template = T)
+    public static void barrelSaveAndLoad(GameTestHelper h) {
+        SaltBarrelBlockEntity b = barrel(h, 16);
+        b.inventory().insertItem(0, curedFood("tfc:food/cod", 2), false);
+        CompoundTag tag = b.saveWithFullMetadata(h.getLevel().registryAccess());
+        SaltBarrelBlockEntity copy = new SaltBarrelBlockEntity(b.getBlockPos(), b.getBlockState());
+        copy.loadWithComponents(tag, h.getLevel().registryAccess());
+        check(h, copy.salt() == 16 && copy.isFull(), "salt lost");
+        ItemStack s = copy.inventory().getStackInSlot(0);
+        check(h, s.getCount() == 2 && SaltPacking.isPacked(s) && s.get(FSComponents.PACKED.get()).equals(b.inventory().getStackInSlot(0).get(FSComponents.PACKED.get())), "packed food lost");
+        h.succeed();
+    }
+
+    /** Every TFC wood has a tub and a barrel. */
     @GameTest(template = T)
     public static void everyTfcWood(GameTestHelper h) {
         for (net.dries007.tfc.common.blocks.wood.Wood w : net.dries007.tfc.common.blocks.wood.Wood.VALUES) {
             check(h, FSBlocks.TUBS.containsKey(w.getSerializedName()), "no tub for " + w.getSerializedName());
+            check(h, FSBlocks.BARRELS.containsKey(w.getSerializedName()), "no barrel for " + w.getSerializedName());
         }
         h.succeed();
     }

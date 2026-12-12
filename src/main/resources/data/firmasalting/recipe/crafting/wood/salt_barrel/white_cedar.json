@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L L",
+    "LSL",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "tfc:wood/lumber/white_cedar"
+    },
+    "S": {
+      "tag": "firmasalting:curing_salt"
+    }
+  },
+  "result": {
+    "id": "firmasalting:wood/salt_barrel/white_cedar",
+    "count": 1
+  }
+}

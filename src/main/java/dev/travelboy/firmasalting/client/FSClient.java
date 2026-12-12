@@ -8,7 +8,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import dev.travelboy.firmasalting.FirmaSalting;
 import dev.travelboy.firmasalting.registry.FSMenus;
 
-/** Client-only setup: the tub's screen. */
+/** Client-only setup: the tub's and the barrel's screens. */
 @EventBusSubscriber(modid = FirmaSalting.MOD_ID, value = Dist.CLIENT)
 public final class FSClient {
     private FSClient() {}
@@ -16,5 +16,6 @@ public final class FSClient {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(FSMenus.SALTING_TUB.get(), SaltingTubScreen::new);
+        event.register(FSMenus.SALT_BARREL.get(), SaltBarrelScreen::new);
     }
 }
