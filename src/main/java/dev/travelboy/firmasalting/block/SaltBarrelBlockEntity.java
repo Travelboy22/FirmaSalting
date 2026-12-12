@@ -39,9 +39,11 @@ import dev.travelboy.firmasalting.registry.FSBlockEntities;
  * <ul>
  *   <li>Filling: {@link #addSalt} counts salt up to the server config's {@code saltToFill} (16 by default); the block
  *       state shows it in 8 layers. The salt is never used up; breaking the barrel drops it.</li>
- *   <li>Full: nine slots that take only Salt-Cured food. Food is packed ({@link SaltPacking#pack}) as soon as it is in
- *       a slot and unpacked ({@link SaltPacking#unpack}) whenever it is taken out: by a player through the menu, by a
- *       hopper or pipe, or by breaking the barrel.</li>
+ *   <li>Full and open: nine slots that take only Salt-Cured food. Open, it is only storage: the food spoils at its
+ *       usual rate.</li>
+ *   <li>Sealed ({@link #toggleSeal}, the menu's Seal button or sneak-use with an empty hand): the lid goes on, every
+ *       stack is packed ({@link SaltPacking#pack}) and nothing can go in or out. Opening it unpacks every stack
+ *       ({@link SaltPacking#unpack}); so does breaking it. Only a full barrel can be sealed.</li>
  * </ul>
  */
 public class SaltBarrelBlockEntity extends BlockEntity implements MenuProvider {
@@ -49,15 +51,13 @@ public class SaltBarrelBlockEntity extends BlockEntity implements MenuProvider {
     public static final TagKey<Item> SALT_TAG = TagKey.create(Registries.ITEM, FirmaSalting.id("curing_salt"));
     private static final ResourceLocation SALT_DROP = ResourceLocation.fromNamespaceAndPath("tfc", "powder/salt");
 
-    private boolean packing;
-
     private final ItemStackHandler inventory = new ItemStackHandler(SLOTS) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return SaltPacking.isPacked(stack) || (isFull() && SaltPacking.canPack(stack));
         }
 
-        /** What comes out is always unpacked, whoever takes it. */
+        /** What comes out is always unpacked (only a broken or misused barrel lets packed food out at all). */
         @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
             ItemStack out = super.extractItem(slot, amount, simulate);
@@ -66,22 +66,14 @@ public class SaltBarrelBlockEntity extends BlockEntity implements MenuProvider {
 
         @Override
         protected void onContentsChanged(int slot) {
-            if (!packing && level != null && !level.isClientSide) {
-                ItemStack stack = stacks.get(slot);
-                if (SaltPacking.canPack(stack)) {
-                    packing = true;
-                    stacks.set(slot, SaltPacking.pack(stack, level));
-                    packing = false;
-                }
-            }
             changed();
         }
     };
 
-    /** Hoppers and pipes: slots 0 to 8 are the food (in when full, out always), slot 9 takes salt while not full. */
+    /** Hoppers and pipes: slots 0 to 8 are the food (in when full, out; nothing while sealed), slot 9 takes salt while not full. */
     private final IItemHandler automation = new IItemHandler() {
         private boolean off() {
-            return !FSConfig.get(FSConfig.AUTOMATION);
+            return sealed || !FSConfig.get(FSConfig.AUTOMATION);
         }
 
         @Override public int getSlots() { return SLOTS + 1; }
@@ -110,6 +102,7 @@ public class SaltBarrelBlockEntity extends BlockEntity implements MenuProvider {
     };
 
     private int salt;
+    private boolean sealed;
 
     public SaltBarrelBlockEntity(BlockPos pos, BlockState state) {
         super(FSBlockEntities.SALT_BARREL.get(), pos, state);
@@ -118,6 +111,7 @@ public class SaltBarrelBlockEntity extends BlockEntity implements MenuProvider {
     public ItemStackHandler inventory() { return inventory; }
     public IItemHandler automationHandler() { return automation; }
     public int salt() { return salt; }
+    public boolean isSealed() { return sealed; }
 
     public static int capacity() {
         return FSConfig.get(FSConfig.BARREL_SALT);
@@ -147,6 +141,44 @@ public class SaltBarrelBlockEntity extends BlockEntity implements MenuProvider {
     public int layers() {
         if (isFull()) return SaltBarrelBlock.MAX_LAYERS;
         return Math.min(SaltBarrelBlock.MAX_LAYERS - 1, salt * SaltBarrelBlock.MAX_LAYERS / capacity());
+    }
+
+    /** Seals a full barrel or opens a sealed one. Messages go to the player's action bar. */
+    public void toggleSeal(Player player) {
+        if (level == null || level.isClientSide) return;
+        if (sealed) {
+            unseal();
+            player.displayClientMessage(Component.translatable("firmasalting.barrel.opened"), true);
+        } else if (!isFull()) {
+            player.displayClientMessage(fillMessage(), true);
+        } else {
+            seal();
+            player.displayClientMessage(Component.translatable("firmasalting.barrel.sealed"), true);
+        }
+    }
+
+    /** Puts the lid on and packs every stack. Also used by the GameTests. */
+    public void seal() {
+        if (level == null || sealed) return;
+        sealed = true;
+        for (int i = 0; i < SLOTS; i++) {
+            ItemStack s = inventory.getStackInSlot(i);
+            if (SaltPacking.canPack(s)) inventory.setStackInSlot(i, SaltPacking.pack(s, level));
+        }
+        level.playSound(null, worldPosition, SoundEvents.BARREL_CLOSE, SoundSource.BLOCKS, 1.0F, 0.9F);
+        changed();
+    }
+
+    /** Takes the lid off and unpacks every stack. */
+    public void unseal() {
+        if (level == null || !sealed) return;
+        sealed = false;
+        for (int i = 0; i < SLOTS; i++) {
+            ItemStack s = inventory.getStackInSlot(i);
+            if (SaltPacking.isPacked(s)) inventory.setStackInSlot(i, SaltPacking.unpack(s, level));
+        }
+        level.playSound(null, worldPosition, SoundEvents.BARREL_OPEN, SoundSource.BLOCKS, 1.0F, 0.9F);
+        changed();
     }
 
     public Component fillMessage() {
@@ -184,7 +216,8 @@ public class SaltBarrelBlockEntity extends BlockEntity implements MenuProvider {
         setChanged();
         if (level == null || level.isClientSide) return;
         BlockState state = getBlockState();
-        BlockState want = state.hasProperty(SaltBarrelBlock.LAYERS) ? state.setValue(SaltBarrelBlock.LAYERS, layers()) : state;
+        BlockState want = state.hasProperty(SaltBarrelBlock.LAYERS)
+            ? state.setValue(SaltBarrelBlock.LAYERS, layers()).setValue(SaltBarrelBlock.SEALED, sealed) : state;
         if (want != state) level.setBlock(worldPosition, want, 3);
         level.sendBlockUpdated(worldPosition, want, want, 3);
         level.updateNeighbourForOutputSignal(worldPosition, want.getBlock());
@@ -195,6 +228,7 @@ public class SaltBarrelBlockEntity extends BlockEntity implements MenuProvider {
         super.saveAdditional(tag, registries);
         tag.put("inventory", inventory.serializeNBT(registries));
         tag.putInt("salt", salt);
+        tag.putBoolean("sealed", sealed);
     }
 
     @Override
@@ -202,12 +236,14 @@ public class SaltBarrelBlockEntity extends BlockEntity implements MenuProvider {
         super.loadAdditional(tag, registries);
         if (tag.contains("inventory")) inventory.deserializeNBT(registries, tag.getCompound("inventory"));
         salt = tag.getInt("salt");
+        sealed = tag.getBoolean("sealed");
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = super.getUpdateTag(registries);
         tag.putInt("salt", salt);
+        tag.putBoolean("sealed", sealed);
         return tag;
     }
 

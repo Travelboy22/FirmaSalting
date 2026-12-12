@@ -15,5 +15,9 @@
   "firmasalting.time.hours": "%s h",
   "firmasalting.time.days": "%s days",
   "firmasalting.tooltip.food_trait.salt_packed": "Salt-Packed",
-  "firmasalting.barrel.fill": "Salt: %s / %s. Fill the barrel with salt first."
+  "firmasalting.barrel.fill": "Salt: %s / %s. Fill the barrel with salt first.",
+  "firmasalting.barrel.sealed": "Sealed. Packed in salt, the food keeps 1 to 2 years.",
+  "firmasalting.barrel.opened": "Opened. The food spoils at its usual rate again.",
+  "firmasalting.barrel.status.sealed": "Sealed",
+  "firmasalting.barrel.status.open": "Open: seal to keep"
 }

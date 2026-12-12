@@ -20,9 +20,9 @@ Opening the tub before the cure is done cancels it: no salt is used, and the foo
 
 1. Craft a **Salt Barrel** from seven lumber of one wood and one salt (`L L`, `LSL`, `LLL`). Every wood that has a tub has a barrel.
 2. Fill it like a composter: use salt on it to pour one in, or sneak-use to pour in the whole stack. It takes 16 salt (configurable); the salt rises in 8 layers. Using it before it is full shows how much salt it has.
-3. Once full, use it to open it: nine slots that take only **Salt-Cured** food that is not rotten.
-4. Packed food gets the **Salt-Packed** trait and keeps 1 to 2 TFC years: 2 when freshly cured, 1 when about to spoil, in between by its share of life left. A TFC year follows TFC's month length and day length.
-5. Food taken out (by hand, by hopper or by breaking the barrel) loses Salt-Packed and spoils at its Salt-Cured rate again, keeping the share of its life it had left: taken out at once, it is as it was; left in for its whole time, it is rotten.
+3. Once full, use it to open it: nine slots that take only **Salt-Cured** food that is not rotten. Open, it is only storage.
+4. Press **Seal**, or sneak-use the barrel with an empty hand, like TFC's barrel. The lid goes on and nothing can go in or out. Only now does the food get the **Salt-Packed** trait and keep 1 to 2 TFC years: 2 when freshly cured, 1 when about to spoil, in between by its share of life left. A TFC year follows TFC's month length and day length.
+5. Open the barrel (Open button, or sneak-use again) to take food out. Opening, or breaking the barrel, takes Salt-Packed off every stack: the food spoils at its Salt-Cured rate again, keeping the share of its life it had left. Opened at once, it is as it was; left sealed for its whole time, it is rotten.
 
 The salt is never used up. Breaking the barrel drops the salt, the food (unpacked) and the barrel.
 
@@ -44,7 +44,7 @@ There are no other items: curing only adds a trait to TFC's own food.
 
 Hoppers and pipes can put food and salt into an open tub and take out cured food (configurable). A sealed tub refuses them. Comparators read 0 for an empty tub, 1 with food in it, 2 while curing and 3 when cured.
 
-Hoppers and pipes can fill a Salt Barrel with salt, put Salt-Cured food into a full one and take food out (it comes out unpacked). Comparators read the salt layers (0 to 8), then 9 to 15 as a full barrel fills with food.
+Hoppers and pipes can fill a Salt Barrel with salt, put Salt-Cured food into a full open one and take food out of an open one. A sealed barrel refuses them. Comparators read the salt layers (0 to 8), then 9 to 15 as a full barrel fills with food.
 
 ## Field guide
 
@@ -109,7 +109,7 @@ The first recipe whose ingredient matches a stack is used for it. Only stacks wi
 ### TFC data
 
 - `data/firmasalting/tfc/item_size/salting_tub.json` and `salt_barrel.json`: tubs and barrels are very large and very heavy.
-- Food in a barrel carries the trait `firmasalting:salt_packed` (a marker, modifier 1.0) and the item component `firmasalting:packed` (when it went in, how long it keeps, how long it had left), which the barrel uses to give it back its normal life.
+- Food in a sealed barrel carries the trait `firmasalting:salt_packed` (a marker, modifier 1.0) and the item component `firmasalting:packed` (when it went in, how long it keeps, how long it had left), which the barrel uses to give it back its normal life.
 - **TFC recipe override:** `data/tfc/recipe/crafting/salting.json` replaces TFC's crafting-grid salting recipe with the same recipe plus `"tfc:lacks_trait": "firmasalting:salt_cured"`, so Salt-Cured food cannot also be Salted. A pack that edits TFC's salting recipe should keep that condition.
 
 ### Java events (NeoForge event bus, server side)

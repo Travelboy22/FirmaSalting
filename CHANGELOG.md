@@ -2,9 +2,9 @@
 
 ## New
 
-- **Salt Barrel** (`firmasalting:wood/salt_barrel/<wood>`), one for every wood that has a tub. Crafted from seven lumber and one salt (`L L`, `LSL`, `LLL`). Fill it with salt like a composter (16 salt, shown in 8 layers; sneak to pour in a whole stack). Once full it opens as a 9-slot inventory for Salt-Cured food.
-- Food packed in a full barrel gets the **Salt-Packed** trait (`firmasalting:salt_packed`) and keeps 1 to 2 TFC years, by its share of life left when it went in. Taken out, it spoils at its Salt-Cured rate again, keeping the share of its life it had left. The salt is never used up.
-- Hoppers and pipes can fill a barrel with salt, put cured food in and take food out. Comparator output 0 to 8 for the salt, 9 to 15 for the food in a full barrel.
+- **Salt Barrel** (`firmasalting:wood/salt_barrel/<wood>`), one for every wood that has a tub. Crafted from seven lumber and one salt (`L L`, `LSL`, `LLL`). Fill it with salt like a composter (16 salt, shown in 8 layers; sneak to pour in a whole stack). Once full it opens as a 9-slot inventory for Salt-Cured food, with a Seal / Open button (sneak-use with an empty hand also seals and opens it).
+- Only while the barrel is sealed does its food get the **Salt-Packed** trait (`firmasalting:salt_packed`) and keep 1 to 2 TFC years, by its share of life left when sealed. Opened, the food spoils at its Salt-Cured rate again, keeping the share of its life it had left. The salt is never used up.
+- Hoppers and pipes can fill a barrel with salt, put cured food into an open full one and take food out of an open one; a sealed barrel refuses them. Comparator output 0 to 8 for the salt, 9 to 15 for the food in a full barrel.
 - Server config section `barrel`: `saltToFill`, `minYears`, `maxYears`.
 - Field guide page for the Salt Barrel.
 

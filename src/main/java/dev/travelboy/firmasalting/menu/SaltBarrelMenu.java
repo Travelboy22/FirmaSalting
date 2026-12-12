@@ -15,12 +15,13 @@ import dev.travelboy.firmasalting.packing.SaltPacking;
 import dev.travelboy.firmasalting.registry.FSMenus;
 
 /**
- * The full Salt Barrel's menu: nine food slots in a 3x3 grid and the player's inventory. Taking food out through a
- * slot goes through the barrel's handler, which unpacks it; after every click the cursor and the player's inventory
- * are also checked, so packed food can never leave the barrel another way (swaps, number keys, double-click gathering).
+ * The full Salt Barrel's menu: nine food slots in a 3x3 grid, the player's inventory and one button (id 0) that seals
+ * or opens the barrel. The slots are locked while sealed. As a safety net, after every click the cursor and the
+ * player's inventory are checked so packed food can never leave the barrel another way.
  */
 public class SaltBarrelMenu extends AbstractContainerMenu {
     public static final int GRID_X = 62, GRID_Y = 17;
+    public static final int BUTTON_SEAL = 0;
 
     private final SaltBarrelBlockEntity barrel;
     private final Inventory playerInventory;
@@ -30,7 +31,7 @@ public class SaltBarrelMenu extends AbstractContainerMenu {
         this.barrel = barrel;
         this.playerInventory = playerInventory;
         for (int r = 0; r < 3; r++) {
-            for (int c = 0; c < 3; c++) addSlot(new SlotItemHandler(barrel.inventory(), r * 3 + c, GRID_X + c * 18, GRID_Y + r * 18));
+            for (int c = 0; c < 3; c++) addSlot(new BarrelSlot(r * 3 + c, GRID_X + c * 18, GRID_Y + r * 18));
         }
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) addSlot(new Slot(playerInventory, c + r * 9 + 9, 8 + c * 18, 84 + r * 18));
@@ -51,6 +52,15 @@ public class SaltBarrelMenu extends AbstractContainerMenu {
     }
 
     @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id == BUTTON_SEAL) {
+            barrel.toggleSeal(player);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
     public void clicked(int slotId, int button, ClickType clickType, Player player) {
         super.clicked(slotId, button, clickType, player);
         if (player.level().isClientSide) return;
@@ -66,6 +76,7 @@ public class SaltBarrelMenu extends AbstractContainerMenu {
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = slots.get(index);
         if (!slot.hasItem()) return ItemStack.EMPTY;
+        if (barrel.isSealed()) return ItemStack.EMPTY;
         if (index < SaltBarrelBlockEntity.SLOTS) {
             // out: move an unpacked copy, then take that many out of the barrel through its handler
             ItemStack moving = SaltPacking.unpack(slot.getItem().copy(), player.level());
@@ -85,5 +96,22 @@ public class SaltBarrelMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return !barrel.isRemoved() && player.distanceToSqr(barrel.getBlockPos().getCenter()) <= 64;
+    }
+
+    /** A barrel slot, locked while the barrel is sealed. */
+    private class BarrelSlot extends SlotItemHandler {
+        BarrelSlot(int index, int x, int y) {
+            super(barrel.inventory(), index, x, y);
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return !barrel.isSealed() && super.mayPlace(stack);
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            return !barrel.isSealed() && super.mayPickup(player);
+        }
     }
 }

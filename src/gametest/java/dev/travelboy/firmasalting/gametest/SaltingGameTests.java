@@ -428,6 +428,12 @@ public class SaltingGameTests {
         check(h, !b.inventory().isItemValid(0, food("tfc:food/cod", 1)), "a full barrel took uncured cod");
         check(h, !b.inventory().isItemValid(0, salt(1)), "a full barrel took salt as food");
         check(h, b.automationHandler().insertItem(SaltBarrelBlockEntity.SLOTS, salt(3), false).getCount() == 3, "a hopper overfilled the barrel");
+        BlockPos other = TUB.east(2);
+        h.setBlock(other, FSBlocks.BARRELS.get("oak").get());
+        SaltBarrelBlockEntity half = (SaltBarrelBlockEntity) h.getBlockEntity(other);
+        half.addSalt(8);
+        half.toggleSeal(player(h));
+        check(h, !half.isSealed(), "a barrel that is not full was sealed");
         h.succeed();
     }
 
@@ -440,16 +446,15 @@ public class SaltingGameTests {
         h.succeed();
     }
 
-    /** Fresh cured food keeps 2 years in the barrel, half-spent food 1.5; out again it has its old time back. */
+    /** Open, the barrel is only storage; sealed, fresh cured food keeps 2 years, half-spent 1.5; opened, it has its old time back. */
     @GameTest(template = T)
     public static void barrelPacking(GameTestHelper h) {
         SaltBarrelBlockEntity b = barrel(h, 16);
         ItemStack fresh = curedFood("tfc:food/cod", 4);
         long freshLeft = left(fresh);
         check(h, b.inventory().insertItem(0, fresh, false).isEmpty(), "barrel refused fresh cured cod");
-        ItemStack in = b.inventory().getStackInSlot(0);
-        check(h, SaltPacking.isPacked(in) && has(in, FSTraits.SALT_PACKED) && cured(in), "food in the barrel is not packed");
-        check(h, near(left(in), 2 * year(), 0.01), "fresh food keeps " + left(in) + " ticks, not 2 years (" + 2 * year() + ")");
+        check(h, !SaltPacking.isPacked(b.inventory().getStackInSlot(0)), "food was packed before the barrel was sealed");
+        check(h, near(left(b.inventory().getStackInSlot(0)), freshLeft, 0.01), "food in an open barrel got a longer life");
 
         // half-spent food: needs a world older than half the food's life (TFC dates cannot go below 0)
         ItemStack half = curedFood("tfc:food/pork", 2);
@@ -461,13 +466,24 @@ public class SaltingGameTests {
             FoodCapability.setCreationDate(half, now() - life / 2);
             halfLeft = left(half);
             b.inventory().insertItem(1, half, false);
-            check(h, near(left(b.inventory().getStackInSlot(1)), 1.5 * year(), 0.01), "half-spent food keeps " + left(b.inventory().getStackInSlot(1)) + ", not 1.5 years");
         } else {
             long ticks = SaltPacking.packedTicks(0.5, net.dries007.tfc.util.calendar.Calendars.SERVER);
             check(h, near(ticks, 1.5 * year(), 0.001), "half share keeps " + ticks + ", not 1.5 years");
             check(h, near(SaltPacking.packedTicks(0, net.dries007.tfc.util.calendar.Calendars.SERVER), year(), 0.001), "no life left does not keep 1 year");
         }
 
+        b.seal();
+        check(h, b.isSealed() && h.getBlockState(TUB).getValue(SaltBarrelBlock.SEALED), "the barrel did not seal");
+        ItemStack in = b.inventory().getStackInSlot(0);
+        check(h, SaltPacking.isPacked(in) && has(in, FSTraits.SALT_PACKED) && cured(in), "food in the sealed barrel is not packed");
+        check(h, near(left(in), 2 * year(), 0.01), "fresh food keeps " + left(in) + " ticks, not 2 years (" + 2 * year() + ")");
+        if (oldWorld) {
+            check(h, near(left(b.inventory().getStackInSlot(1)), 1.5 * year(), 0.01), "half-spent food keeps " + left(b.inventory().getStackInSlot(1)) + ", not 1.5 years");
+        }
+        check(h, b.automationHandler().extractItem(0, 4, false).isEmpty(), "a hopper took food out of a sealed barrel");
+        check(h, b.automationHandler().insertItem(2, curedFood("tfc:food/cod", 1), false).getCount() == 1, "a hopper put food into a sealed barrel");
+        b.unseal();
+        check(h, !b.isSealed() && !SaltPacking.isPacked(b.inventory().getStackInSlot(0)), "opening did not unpack the food");
         ItemStack out = b.inventory().extractItem(0, 4, false);
         check(h, out.getCount() == 4 && !SaltPacking.isPacked(out) && !has(out, FSTraits.SALT_PACKED) && cured(out), "food taken out is still packed or lost Salt-Cured");
         check(h, near(left(out), freshLeft, 0.01), "food taken out has " + left(out) + " left, not " + freshLeft);
@@ -501,7 +517,7 @@ public class SaltingGameTests {
         h.succeed();
     }
 
-    /** Shift-clicking food out of the menu gives unpacked food; shift-clicking cured food in packs it. */
+    /** The menu: shift-click in, Seal packs and locks the slots, Open unpacks, shift-click out gives unpacked food. */
     @GameTest(template = T)
     public static void barrelMenu(GameTestHelper h) {
         SaltBarrelBlockEntity b = barrel(h, 16);
@@ -511,7 +527,14 @@ public class SaltingGameTests {
         SaltBarrelMenu menu = new SaltBarrelMenu(1, p.getInventory(), b);
         int hotbar0 = SaltBarrelBlockEntity.SLOTS + 27;
         menu.quickMoveStack(p, hotbar0);
-        check(h, SaltPacking.isPacked(b.inventory().getStackInSlot(0)), "shift-click did not pack the cured cod");
+        check(h, b.inventory().getStackInSlot(0).getCount() == 3, "shift-click did not put the cured cod in");
+        check(h, !SaltPacking.isPacked(b.inventory().getStackInSlot(0)), "food was packed in an open barrel");
+        menu.clickMenuButton(p, SaltBarrelMenu.BUTTON_SEAL);
+        check(h, b.isSealed() && SaltPacking.isPacked(b.inventory().getStackInSlot(0)), "the Seal button did not seal and pack");
+        check(h, !menu.getSlot(0).mayPickup(p) && !menu.getSlot(1).mayPlace(curedFood("tfc:food/cod", 1)), "slots not locked while sealed");
+        check(h, menu.quickMoveStack(p, 0).isEmpty() && b.inventory().getStackInSlot(0).getCount() == 3, "shift-click took food out of a sealed barrel");
+        menu.clickMenuButton(p, SaltBarrelMenu.BUTTON_SEAL);
+        check(h, !b.isSealed(), "the Open button did not open the barrel");
         menu.quickMoveStack(p, hotbar0 + 1);
         check(h, p.getInventory().getItem(1).getCount() == 3, "uncured cod went into the barrel");
         menu.quickMoveStack(p, 0);
@@ -526,11 +549,12 @@ public class SaltingGameTests {
         h.succeed();
     }
 
-    /** Breaking the barrel drops its salt, the barrel, and the food unpacked. */
+    /** Breaking a sealed barrel drops its salt, the barrel, and the food unpacked. */
     @GameTest(template = T)
     public static void barrelBreakDrops(GameTestHelper h) {
         SaltBarrelBlockEntity b = barrel(h, 16);
         b.inventory().insertItem(0, curedFood("tfc:food/cod", 2), false);
+        b.seal();
         h.getLevel().destroyBlock(h.absolutePos(TUB), true);
         h.runAfterDelay(2, () -> {
             int salt = 0, cod = 0;
@@ -550,15 +574,16 @@ public class SaltingGameTests {
         });
     }
 
-    /** The barrel survives a save and load with its salt and packed food. */
+    /** A sealed barrel survives a save and load with its salt, lid and packed food. */
     @GameTest(template = T)
     public static void barrelSaveAndLoad(GameTestHelper h) {
         SaltBarrelBlockEntity b = barrel(h, 16);
         b.inventory().insertItem(0, curedFood("tfc:food/cod", 2), false);
+        b.seal();
         CompoundTag tag = b.saveWithFullMetadata(h.getLevel().registryAccess());
         SaltBarrelBlockEntity copy = new SaltBarrelBlockEntity(b.getBlockPos(), b.getBlockState());
         copy.loadWithComponents(tag, h.getLevel().registryAccess());
-        check(h, copy.salt() == 16 && copy.isFull(), "salt lost");
+        check(h, copy.salt() == 16 && copy.isFull() && copy.isSealed(), "salt or seal lost");
         ItemStack s = copy.inventory().getStackInSlot(0);
         check(h, s.getCount() == 2 && SaltPacking.isPacked(s) && s.get(FSComponents.PACKED.get()).equals(b.inventory().getStackInSlot(0).get(FSComponents.PACKED.get())), "packed food lost");
         h.succeed();

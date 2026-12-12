@@ -54,7 +54,7 @@ def tub(x, z, wood, slots, sealed=False, salt_state=False):
 
 def barrel(x, z, wood, salt):
     layers = 8 if salt >= 16 else min(7, salt * 8 // 16)
-    c(f"setblock {P(x, 0, z)} firmasalting:wood/salt_barrel/{wood}[layers={layers}]{{inventory:{{Size:9,Items:[]}},salt:{salt}}}")
+    c(f"setblock {P(x, 0, z)} firmasalting:wood/salt_barrel/{wood}[layers={layers},sealed=false]{{inventory:{{Size:9,Items:[]}},salt:{salt},sealed:0b}}")
 
 
 # Site: a limestone podium x -1..15, z -1..8 under a lean-to, steps down on the south side.
@@ -119,8 +119,8 @@ sign(8, 1, ["An empty tub"])
 sign(10, 1, ["Lake fish,", "ready to seal"])
 sign(3, 3, ["Salt Barrel", "Use salt on it", "to fill it"])
 sign(5, 3, ["Half full.", "16 salt fills", "a barrel"])
-sign(7, 3, ["Full. Pack", "Salt-Cured food", "here: it keeps", "1 to 2 years"])
-sign(9, 3, ["Full. Try the", "cured food from", "the spruce tub"])
+sign(7, 3, ["Full. Put in", "Salt-Cured food", "and Seal: it keeps", "1 to 2 years"])
+sign(9, 3, ["Full. Try the", "cured food from", "the spruce tub,", "then Seal"])
 
 c(f"setworldspawn {P(7, 0, 6)}")
 c(f"tp @a {P(7, 0, 6)} 180 15")

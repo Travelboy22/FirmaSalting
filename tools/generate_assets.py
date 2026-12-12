@@ -102,6 +102,9 @@ for level in range(1, 9):
     write(f"assets/{MOD}/models/block/salt_barrel_salt_{level}.json", {
         "ambientocclusion": False, "textures": {"particle": f"{MOD}:block/salt_layer", "salt": f"{MOD}:block/salt_layer"},
         "elements": barrel_salt(level)})
+BARREL_LID = [box([2, 14, 2], [14, 15, 14], "#planks"), box([7, 15, 5], [9, 16, 11], "#planks")]
+write(f"assets/{MOD}/models/block/salt_barrel_lid.json", {
+    "ambientocclusion": False, "textures": {"particle": "#planks"}, "elements": BARREL_LID})
 write(f"assets/{MOD}/models/block/salt_barrel_item.json", {
     "parent": "block/block", "ambientocclusion": False,
     "textures": {"particle": "#planks", "band": f"{MOD}:block/tub_band", "salt": f"{MOD}:block/salt_layer"},
@@ -139,9 +142,11 @@ for mod, wood in WOODS:
     bid = f"{MOD}:{bname}"
     barrel_ids.append((mod, bid))
     write(f"assets/{MOD}/models/block/{bname}.json", {"parent": f"{MOD}:block/salt_barrel_base", "textures": {"planks": planks}})
+    write(f"assets/{MOD}/models/block/{bname}_lid.json", {"parent": f"{MOD}:block/salt_barrel_lid", "textures": {"planks": planks}})
     write(f"assets/{MOD}/models/item/{bname}.json", {"parent": f"{MOD}:block/salt_barrel_item", "textures": {"planks": planks}})
     write(f"assets/{MOD}/blockstates/{bname}.json", {"multipart": [{"apply": {"model": f"{MOD}:block/{bname}"}}] + [
-        {"when": {"layers": str(level)}, "apply": {"model": f"{MOD}:block/salt_barrel_salt_{level}"}} for level in range(1, 9)]})
+        {"when": {"layers": str(level), "sealed": "false"}, "apply": {"model": f"{MOD}:block/salt_barrel_salt_{level}"}} for level in range(1, 9)] + [
+        {"when": {"sealed": "true"}, "apply": {"model": f"{MOD}:block/{bname}_lid"}}]})
     write(f"data/{MOD}/recipe/crafting/{bname}.json", {**cond(mod),
         "type": "minecraft:crafting_shaped", "category": "misc",
         "pattern": ["L L", "LSL", "LLL"],

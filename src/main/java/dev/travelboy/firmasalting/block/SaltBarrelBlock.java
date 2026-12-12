@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -27,13 +28,15 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The Salt Barrel: filled with salt like a composter (use salt on it; sneak to put in the whole stack), it shows the
- * salt rising in 8 layers. Once full, using it opens a 9-slot inventory for Salt-Cured food, which keeps 1 to 2 TFC
- * years in it. The salt is never used up. All the logic is in {@link SaltBarrelBlockEntity}.
+ * salt rising in 8 layers. Once full, using it opens a 9-slot inventory for Salt-Cured food; sealing it (the Seal
+ * button, or sneak-use with an empty hand, like TFC's barrel) puts the lid on, and only then does the food keep 1 to 2
+ * TFC years. The salt is never used up. All the logic is in {@link SaltBarrelBlockEntity}.
  */
 public class SaltBarrelBlock extends BaseEntityBlock {
     public static final MapCodec<SaltBarrelBlock> CODEC = simpleCodec(SaltBarrelBlock::new);
     public static final int MAX_LAYERS = 8;
     public static final IntegerProperty LAYERS = IntegerProperty.create("layers", 0, MAX_LAYERS);
+    public static final BooleanProperty SEALED = BooleanProperty.create("sealed");
 
     private static final VoxelShape SHAPE = Shapes.or(
         box(1, 0, 1, 15, 1, 15),
@@ -42,7 +45,7 @@ public class SaltBarrelBlock extends BaseEntityBlock {
 
     public SaltBarrelBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(LAYERS, 0));
+        registerDefaultState(stateDefinition.any().setValue(LAYERS, 0).setValue(SEALED, false));
     }
 
     @Override
@@ -52,7 +55,7 @@ public class SaltBarrelBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LAYERS);
+        builder.add(LAYERS, SEALED);
     }
 
     @Override
@@ -94,7 +97,9 @@ public class SaltBarrelBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof SaltBarrelBlockEntity barrel)) return InteractionResult.PASS;
         if (!level.isClientSide) {
-            if (barrel.isFull() && player instanceof ServerPlayer sp) {
+            if (player.isShiftKeyDown()) {
+                barrel.toggleSeal(player);
+            } else if (barrel.isFull() && player instanceof ServerPlayer sp) {
                 sp.openMenu(barrel, pos);
             } else {
                 player.displayClientMessage(barrel.fillMessage(), true);

@@ -7,7 +7,8 @@
     },
     {
       "when": {
-        "layers": "1"
+        "layers": "1",
+        "sealed": "false"
       },
       "apply": {
         "model": "firmasalting:block/salt_barrel_salt_1"
@@ -15,7 +16,8 @@
     },
     {
       "when": {
-        "layers": "2"
+        "layers": "2",
+        "sealed": "false"
       },
       "apply": {
         "model": "firmasalting:block/salt_barrel_salt_2"
@@ -23,7 +25,8 @@
     },
     {
       "when": {
-        "layers": "3"
+        "layers": "3",
+        "sealed": "false"
       },
       "apply": {
         "model": "firmasalting:block/salt_barrel_salt_3"
@@ -31,7 +34,8 @@
     },
     {
       "when": {
-        "layers": "4"
+        "layers": "4",
+        "sealed": "false"
       },
       "apply": {
         "model": "firmasalting:block/salt_barrel_salt_4"
@@ -39,7 +43,8 @@
     },
     {
       "when": {
-        "layers": "5"
+        "layers": "5",
+        "sealed": "false"
       },
       "apply": {
         "model": "firmasalting:block/salt_barrel_salt_5"
@@ -47,7 +52,8 @@
     },
     {
       "when": {
-        "layers": "6"
+        "layers": "6",
+        "sealed": "false"
       },
       "apply": {
         "model": "firmasalting:block/salt_barrel_salt_6"
@@ -55,7 +61,8 @@
     },
     {
       "when": {
-        "layers": "7"
+        "layers": "7",
+        "sealed": "false"
       },
       "apply": {
         "model": "firmasalting:block/salt_barrel_salt_7"
@@ -63,10 +70,19 @@
     },
     {
       "when": {
-        "layers": "8"
+        "layers": "8",
+        "sealed": "false"
       },
       "apply": {
         "model": "firmasalting:block/salt_barrel_salt_8"
+      }
+    },
+    {
+      "when": {
+        "sealed": "true"
+      },
+      "apply": {
+        "model": "firmasalting:block/wood/salt_barrel/ironwood_lid"
       }
     }
   ]

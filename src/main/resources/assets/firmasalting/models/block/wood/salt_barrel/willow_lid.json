@@ -1,0 +1,6 @@
+{
+  "parent": "firmasalting:block/salt_barrel_lid",
+  "textures": {
+    "planks": "tfc:block/wood/planks/willow"
+  }
+}

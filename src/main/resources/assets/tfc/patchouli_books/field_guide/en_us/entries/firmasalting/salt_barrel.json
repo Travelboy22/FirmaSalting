@@ -18,12 +18,12 @@
     {
       "type": "patchouli:text",
       "title": "Packing Food",
-      "text": "Once full, use the barrel to open it. It holds nine stacks of $(thing)Salt-Cured$() food, and nothing else.$(br2)Packed in salt, food keeps $(bold)one to two years$(): two if it was freshly cured, less the closer it was to spoiling. The food shows $(thing)Salt-Packed$() and its new date while inside."
+      "text": "Once full, use the barrel to open it. It holds nine stacks of $(thing)Salt-Cured$() food, and nothing else. Open, it is only storage.$(br2)Press $(item)Seal$(), or sneak-use it with an empty hand, to put the lid on. Sealed in salt, food keeps $(bold)one to two years$(): two if it was freshly cured, less the closer it was to spoiling."
     },
     {
       "type": "patchouli:text",
-      "title": "Taking It Out",
-      "text": "Food taken out spoils at its usual Salt-Cured rate again. It keeps the share of its life it had left: taken out soon, it is as good as when it went in.$(br2)This is how ships' crews and armies kept meat for a long voyage or a long campaign."
+      "title": "Opening It",
+      "text": "Opening the barrel takes the food out of the salt: it spoils at its usual Salt-Cured rate again, keeping the share of its life it had left. Seal it again after taking what you need.$(br2)This is how ships' crews and armies kept meat for a long voyage or a long campaign."
     }
   ]
 }

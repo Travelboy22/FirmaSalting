@@ -1,0 +1,6 @@
+{
+  "parent": "firmasalting:block/salt_barrel_lid",
+  "textures": {
+    "planks": "afc:block/wood/planks/teak"
+  }
+}
