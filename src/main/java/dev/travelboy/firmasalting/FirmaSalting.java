@@ -8,6 +8,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 import dev.travelboy.firmasalting.registry.FSBlockEntities;
@@ -53,6 +54,7 @@ public class FirmaSalting {
         container.registerConfig(ModConfig.Type.SERVER, FSConfig.SERVER_SPEC);
 
         modBus.addListener(this::registerCapabilities);
+        NeoForge.EVENT_BUS.addListener(dev.travelboy.firmasalting.block.SaltBarrelBlock::onRightClickBlock);
     }
 
     public static ResourceLocation id(String path) {

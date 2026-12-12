@@ -21,6 +21,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -75,6 +77,17 @@ public class SaltBarrelBlock extends BaseEntityBlock {
             if (!player.getAbilities().instabuild) stack.shrink(added);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /**
+     * Sneak-use with an item normally skips the block, so sneak-pouring a stack of salt is let through here
+     * (registered on the NeoForge event bus in {@link dev.travelboy.firmasalting.FirmaSalting}).
+     */
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getEntity().isShiftKeyDown() && SaltBarrelBlockEntity.isSalt(event.getItemStack())
+            && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof SaltBarrelBlock) {
+            event.setUseBlock(TriState.TRUE);
+        }
     }
 
     @Override
